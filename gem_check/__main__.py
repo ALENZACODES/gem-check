@@ -3,6 +3,7 @@
   decode  sweep_array.h            list every sweep table and its frequency range
   parse   serial.log sweep_array.h out.json [--table NAME] [--field value ...]
   fit     capture.json [--zero-field-split MHZ]
+  check   capture.json [--light-off-steps 19,53,86,116]   level, drift, noise and dips; needs no axis
   simulate out.json [--table-file sweep_array.h --table NAME] [--b-mt 1.0] [--seed 0]
 """
 import argparse
@@ -10,6 +11,7 @@ import json
 import sys
 
 from . import firmware, record, serial_log
+from .diagnose import diagnose
 from .fit import fit_sweeps
 from .simulate import simulate_sweeps
 
@@ -22,6 +24,7 @@ def main(argv=None):
     p.add_argument("--table", default="sweepArr")
     p.add_argument("--field", action="append", default=[], help="build detail as key=value")
     f = sub.add_parser("fit"); f.add_argument("capture"); f.add_argument("--zero-field-split", type=float)
+    c = sub.add_parser("check"); c.add_argument("capture"); c.add_argument("--light-off-steps")
     s = sub.add_parser("simulate"); s.add_argument("out"); s.add_argument("--table-file"); s.add_argument("--table", default="sweepArr4")
     s.add_argument("--b-mt", type=float, default=1.0); s.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
@@ -45,6 +48,12 @@ def main(argv=None):
     elif a.cmd == "fit":
         rec = record.load(a.capture)
         res = fit_sweeps(rec["sweeps"], rec["frequency_mhz"], a.zero_field_split)
+        res["capture_simulated"] = rec["simulated"]
+        print(json.dumps(res, indent=1))
+    elif a.cmd == "check":
+        rec = record.load(a.capture)
+        base = [int(x) for x in a.light_off_steps.split(",")] if a.light_off_steps else None
+        res = diagnose(rec["sweeps"], baseline_steps=base)
         res["capture_simulated"] = rec["simulated"]
         print(json.dumps(res, indent=1))
     elif a.cmd == "simulate":

@@ -1,45 +1,62 @@
 # Gem Check
 
-Early prototype. Tools for saving and checking sweeps from [Uncut Gem](https://github.com/QuantumVillage/UncutGem), Quantum Village's open source NV diamond magnetometer.
+Early prototype. Tools for saving and checking sweeps from [Uncut Gem](https://github.com/QuantumVillage/UncutGem), Quantum Village's open source NV diamond magnetometer. Not affiliated with or endorsed by Quantum Village.
 
-**Everything this repository fits is SIMULATED.** I do not own an Uncut Gem sensor yet, and no real capture has gone through this code. The only real inputs are Quantum Village's published firmware files.
+I do not own an Uncut Gem yet. The real data here was captured and published by Quantum Village in their own notebooks. Every field value this repository fits comes from SIMULATED sweeps.
 
-Not affiliated with or endorsed by Quantum Village.
+## In 30 seconds
 
-## Why
+![Real sweeps from Quantum Village's published notebooks](examples/real_sweeps.png)
 
-The sensor prints one line `LOOP` and then 128 numbers per sweep. The serial output does not say which frequencies were swept. That depends on which table in `firmware/src/sweep_array.h` was compiled in. The published notebook assumes 2614 MHz plus 4 MHz per step. The table the current firmware actually uses (`sweepArr`) starts at 2854 MHz with 0.25 MHz steps. A capture saved without its frequency axis cannot be checked later.
+Left: 25 real sweeps printed in Quantum Village's notebook at commit [46609ac](https://github.com/QuantumVillage/UncutGem/blob/46609ac6647e004eacf4ea2407486a27ae44f03a/hardware/PCB/Jupyter%20Notebook/UncutGem-SensorNotebook.ipynb). They show four sharp dips. The dotted lines mark the dips in a plot Quantum Village published with the title "led OFF no magnet" ([commit 17d522b](https://github.com/QuantumVillage/UncutGem/blob/17d522b4e20ca558316c1eb0eefd54fb046a8d09/jupyter/uncut_measure_clean.ipynb), cell 7). They sit on the same steps, within about two steps. Right: 15 sweeps from a later notebook whose level moves by about 200 mV between sweeps.
+
+What gem-check says about them (`examples/real_capture_report.txt`):
+
+```
+fit: refused: frequency axis is UNKNOWN: record which sweep table the firmware used
+dips (step, depth mV, also in light off plot): (19, 28.24, True), (52, 20.88, True), (86, 35.52, True), (118, 24.2, True)
+flags: some dips sit where the light off reference also dips, so they may be electronic artefacts rather than NV resonances
+```
+
+```
+flags: sweep level moves far more than the read noise: drift or a changing setup, so averaging these sweeps mixes different conditions
+```
+
+That is the point of the project. A saved sweep without its frequency axis and its control runs cannot be turned into a field reading by anyone, including me. The tool says so instead of guessing.
+
+## Findings, each backed by a test
+
+| Finding | Where it is checked |
+|---|---|
+| The firmware compiles `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps. The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
+| In `sweepArr4`, step 99 encodes 3002 MHz (3010 expected) and step 104 repeats 3026 MHz (3030 expected). | `tests/test_gem_check.py` |
+| On SIMULATED sweeps, using the commented axis instead of the decoded one moves the field estimate by up to about 0.05 mT near those steps, many times the error the fit reports. | `examples/axis_check.py`, `examples/axis_check.png` |
+| In the real published sweeps, the four dips line up with the dips in the published light off plot. | `tests/test_real_published.py` |
+| The later published sweeps drift far more than their read noise. | `tests/test_real_published.py` |
+
+![SIMULATED: effect of the sweepArr4 entries on a fit](examples/axis_check.png)
+
+With the decoded axis a small bias (about 0.005 mT) remains above 5.1 mT. I have not explained it yet.
 
 ## What is here
 
 | Part | What it does |
 |---|---|
-| `gem_check/firmware.py` | Decodes the ADF4351 register tables in `sweep_array.h` back into frequencies. It assumes a 25 MHz reference. With that value the first five tables in the file match their code comments, apart from the two entries noted below. |
-| `gem_check/serial_log.py` | Parses the serial output described in `uncut-gem.ino`, keeps complete sweeps and counts the ones it drops. |
-| `gem_check/record.py` | A draft capture record: the raw sweeps, the frequency axis, units and build details (board revision, diamond, light source, amplifier gain, shielding and so on). Anything not given is stored as `UNKNOWN`, and a checksum guards the raw data. A `simulated` flag is required. |
-| `gem_check/fit.py` | Fits one or two Lorentzian dips with a sloped baseline and weights each point by its standard error over the sweeps. It returns `ok`, `limited` or `refused`, always with reasons. |
-| `gem_check/simulate.py` | Makes SIMULATED sweeps for testing: one dip pair at D ± sqrt(E² + (γB)²) plus noise. |
+| `gem_check/firmware.py` | Decodes the ADF4351 register tables in `sweep_array.h` into frequencies, assuming a 25 MHz reference. With that value the first five tables match their comments, apart from the two entries above. |
+| `gem_check/serial_log.py` | Parses the serial output, keeps complete sweeps and counts the ones it drops. |
+| `gem_check/notebook_import.py` | Pulls printed sweeps out of saved notebook outputs. |
+| `gem_check/record.py` | The capture record. See [RECORD-FORMAT.md](RECORD-FORMAT.md). |
+| `gem_check/diagnose.py` | Checks that need no frequency axis: level, drift, read noise, dips by step, and whether a dip also appears in a light off run. |
+| `gem_check/fit.py` | Weighted fit of one or two Lorentzian dips on a sloped baseline. Returns `ok`, `limited` or `refused`, always with reasons. |
+| `gem_check/simulate.py` | Makes SIMULATED sweeps for tests. |
+| `data/real/` | The two real records, with repository, path, commit and caveats. Rebuilt by `scripts/import_qv_notebooks.py`. |
+| `data/reference/` | Dip steps read from the published light off plot image by `scripts/digitise_light_off_plot.py`. |
 
-### What the fit refuses to do
+## What the fit refuses to do
 
-It refuses or limits the result when:
+It refuses or limits the result when there are fewer than 5 sweeps, the frequency axis is `UNKNOWN`, the deepest dip is under 5 times the noise of the mean, a dip sits at the edge of the sweep, the fit hits a parameter bound, or the two dips are closer than one linewidth.
 
-- there are fewer than 5 sweeps;
-- the frequency axis is `UNKNOWN`;
-- the deepest dip is less than 5 times the noise of the mean;
-- a dip sits at the edge of the sweep;
-- the fit hits a parameter bound;
-- the two dips are closer than one linewidth.
-
-When it does report a field, it reports the projection along one NV axis class. That number comes from the dip splitting, after removing a zero field splitting you supply. The uncertainty is statistical only. The output lists these assumptions with every result.
-
-## Something the decoder found in the real firmware
-
-In `sweepArr4` (comment: "2614 start, 4MHz steps"), step 99 encodes 3002 MHz where 3010 is expected. Step 104 repeats step 103 at 3026 MHz, where 3030 is expected. `tests/test_gem_check.py` checks this against an excerpt of the published file.
-
-`examples/axis_check.py` shows what this does to SIMULATED sweeps when the upper dip lands near those steps. Using the axis the comment implies moves the field estimate by about 0.02 to 0.04 mT. That is roughly ten times the statistical error the fit reports, so the answer is wrong while looking confident. Using the decoded axis removes most of the error. See `examples/axis_check_output.txt`.
-
-The decoder also reports several later tables with 126 or 127 rows, and two whose decoded axis is not increasing. I have not checked those by hand, so treat their output as unverified.
+When it reports a field, it is the projection along one NV axis class, from the dip splitting after removing a zero field splitting you supply. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The output lists these assumptions with every result.
 
 ## Use
 
@@ -48,24 +65,26 @@ pip install numpy scipy pytest
 python -m pytest -q
 python -m gem_check decode path/to/sweep_array.h
 python -m gem_check parse serial.log path/to/sweep_array.h capture.json --table sweepArr --field board_revision=V2
+python -m gem_check check data/real/qv-46609ac-pcb-notebook.json --light-off-steps 19,53,86,116
 python -m gem_check fit capture.json --zero-field-split 6
 python -m gem_check simulate SIMULATED.json --b-mt 1.0
 ```
 
-`examples/SIMULATED_capture_1mT.json` is a simulated capture in the draft record format, and `SIMULATED_capture_1mT.fit.json` is its fit output.
+## Limits and what is not done
 
-## Not done yet
+- No capture of my own yet, and no real capture with a known frequency axis.
+- The light off comparison uses dip positions read from a plot image, about one step of error. The image title says light off while the cell's code now says light on, and the device and firmware build are not stated.
+- Only one dip pair is fitted. Four NV orientations, strain near zero field, drift and temperature are not handled.
+- No reference checks against a coil or a gaussmeter.
+- No review yet by someone who works on NV sensing.
+- Several later tables in `sweep_array.h` decode with 126 or 127 rows, and two decode as non increasing. I have not checked those by hand.
 
-- Running on a real capture.
-- Multiple dip pairs from the four NV orientations.
-- Drift and temperature handling.
-- Reference checks against a coil or a gaussmeter.
-- Physics review by someone who works on NV sensing.
+## Contributing
 
-The record format is a draft. It should be settled with Uncut Gem builders in public.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The record format is a draft to be settled with builders in public.
 
 ## Licence
 
-AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h` is an excerpt of Quantum Village's AGPL-3.0 firmware, kept for tests.
+AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h` and the records in `data/real/` come from Quantum Village's AGPL-3.0 repository and are credited to them.
 
 John Khan, Toronto, Ontario.

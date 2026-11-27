@@ -1,0 +1,15 @@
+REAL DATA published by Quantum Village. Frequency axis UNKNOWN. Not captured by me.
+
+== qv-46609ac-pcb-notebook.json  (commit 46609ac, 25 sweeps)
+fit: refused: frequency axis is UNKNOWN: record which sweep table the firmware used
+checks: {"median_level_mv": 1283.8, "sweep_level_range_mv": 2.5, "read_noise_mv": 1.05}
+dips (step, depth mV, also in light off plot): (19, 28.24, True), (52, 20.88, True), (86, 35.52, True), (118, 24.2, True)
+flags: some dips sit where the light off reference also dips, so they may be electronic artefacts rather than NV resonances
+
+== qv-676e291-checkpoint-notebook.json  (commit 676e291, 15 sweeps)
+fit: refused: frequency axis is UNKNOWN: record which sweep table the firmware used
+checks: {"median_level_mv": 1988.9, "sweep_level_range_mv": 212.2, "read_noise_mv": 8.39}
+dips (step, depth mV, also in light off plot): none
+flags: sweep level moves far more than the read noise: drift or a changing setup, so averaging these sweeps mixes different conditions
+
+Light off plot dips (read from image, about +/- 1 step): [19, 53, 86, 116]

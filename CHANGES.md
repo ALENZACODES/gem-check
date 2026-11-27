@@ -1,0 +1,13 @@
+# Changes
+
+## 0.2.0
+
+- Added real data: sweeps printed in two of Quantum Village's published Uncut Gem notebooks, saved as records with their repository, commit and caveats (`data/real/`, rebuilt by `scripts/import_qv_notebooks.py`).
+- Added `gem_check/diagnose.py` and the `check` command: level, drift, read noise and dips in step space, with no frequency axis needed, and a comparison with light off dip positions.
+- Added the dip positions read from Quantum Village's published light off plot (`data/reference/`, `scripts/digitise_light_off_plot.py`).
+- Added `examples/real_capture_report.py`, `examples/real_sweeps.png` and the SIMULATED axis figure `examples/axis_check.png`.
+- Record format 0.2-draft: new `source` field. Wrote `RECORD-FORMAT.md`, `CONTRIBUTING.md` and `GOVERNANCE.md`.
+
+## 0.1.0
+
+- Firmware table decoder, serial parser, draft capture record, dip fit with refusals, SIMULATED sweeps, tests.

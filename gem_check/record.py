@@ -6,7 +6,7 @@ guessed. Simulated data must say so in "simulated".
 import hashlib
 import json
 
-SCHEMA_VERSION = "0.1-draft"
+SCHEMA_VERSION = "0.2-draft"  # see RECORD-FORMAT.md
 UNKNOWN = "UNKNOWN"
 
 BUILD_FIELDS = [
@@ -17,7 +17,7 @@ BUILD_FIELDS = [
 ]
 
 
-def make_record(sweeps, freqs_mhz=None, simulated=False, notes="", **build):
+def make_record(sweeps, freqs_mhz=None, simulated=False, notes="", source=None, **build):
     unknown_keys = set(build) - set(BUILD_FIELDS)
     if unknown_keys:
         raise ValueError(f"unknown build fields: {sorted(unknown_keys)}")
@@ -30,6 +30,7 @@ def make_record(sweeps, freqs_mhz=None, simulated=False, notes="", **build):
         "frequency_mhz": list(freqs_mhz) if freqs_mhz is not None else UNKNOWN,
         "units": {"signal": "mV (firmware average of analogReadMilliVolts)", "frequency": "MHz"},
         "build": {k: build.get(k, UNKNOWN) for k in BUILD_FIELDS},
+        "source": source if source is not None else UNKNOWN,
         "n_sweeps": len(sweeps),
         "sweeps_sha256": hashlib.sha256(raw).hexdigest(),
         "sweeps": sweeps,
