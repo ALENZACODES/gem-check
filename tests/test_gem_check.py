@@ -143,7 +143,7 @@ def test_reproduce_claims_script_passes():
     root = Path(__file__).resolve().parents[1]
     r = subprocess.run([sys.executable, str(root / "scripts" / "reproduce_claims.py")], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
-    assert "8 of 8 claims reproduced" in r.stdout
+    assert "10 of 10 claims reproduced" in r.stdout
 
 
 def test_privacy_warnings_before_sharing():

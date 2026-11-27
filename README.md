@@ -36,7 +36,7 @@ One command reproduces every number below and prints PASS or FAIL for each: `pyt
 
 | Finding | Where it is checked |
 |---|---|
-| The firmware compiles `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps. The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
+| The firmware's sweep code (`adf4350.cpp`) reads only `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps, which reaches fields along the NV axis up to only about 0.56 mT. The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
 | In `sweepArr4`, step 99 encodes 3002 MHz (3010 expected) and step 104 repeats 3026 MHz (3030 expected). | `tests/test_gem_check.py` |
 | On SIMULATED sweeps, using the commented axis instead of the decoded one moves the field estimate by up to about 0.05 mT near those steps, many times the error the fit reports. | `examples/axis_check.py`, `examples/axis_check.png` |
 | In the real published sweeps, the four dips line up with the dips in the published light off plot. | `tests/test_real_published.py` |
@@ -97,10 +97,10 @@ python -m gem_check simulate SIMULATED.json --b-mt 1.0
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The record format is a draft to be settled with builders in public. Builders decide alone about their own records, two contributors can block a record format change, and format 1.0 needs three contributors other than me to agree. Nobody else has used these rules yet. To comment on the format, open a [record format feedback](https://github.com/ALENZACODES/gem-check/issues/new?template=record-format-feedback.md) issue.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The record format is a draft to be settled with builders in public. Builders decide alone about their own records, two contributors can block a record format change (or a change to the governance rules), and format 1.0 needs three contributors other than me to agree. Nobody else has used these rules yet. To comment on the format, open a [record format feedback](https://github.com/ALENZACODES/gem-check/issues/new?template=record-format-feedback.md) issue.
 
 ## Licence
 
-AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h`, `tests/fixtures/sweep_array_fdc0fcb.h` (an unchanged copy of the published file) and the records in `data/real/` come from Quantum Village's AGPL-3.0 repository and are credited to them.
+AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h`, `tests/fixtures/sweep_array_fdc0fcb.h` and `tests/fixtures/adf4350_fdc0fcb.cpp` (unchanged copies of the published files) and the records in `data/real/` come from Quantum Village's AGPL-3.0 repository and are credited to them.
 
 John Khan, Toronto, Ontario.

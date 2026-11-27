@@ -35,6 +35,15 @@ claim("Default table sweepArr runs 2854 to 2885.75 MHz in 0.25 MHz steps",
       len(a) == 128 and a[0] == 2854 and a[-1] == 2885.75 and steps == {0.25},
       f"{len(a)} steps, {a[0]} to {a[-1]} MHz, step sizes {sorted(steps)}")
 
+import re  # noqa: E402
+cpp = (root / "tests/fixtures/adf4350_fdc0fcb.cpp").read_text()
+used = sorted(set(re.findall(r"\b(sweepArr\w*)\[", cpp)))
+claim("The firmware's sweep code (adf4350.cpp) reads only the table named sweepArr",
+      used == ["sweepArr"], f"tables indexed in adf4350.cpp: {used}")
+
+claim("sweepArr reaches fields along the NV axis up to only about 0.56 mT (dips at 2870 +/- 28 MHz per mT)",
+      0.55 <= (a[-1] - 2870.0) / 28.0 <= 0.57, f"upper dip limit {a[-1]} MHz -> {(a[-1] - 2870.0) / 28.0:.3f} mT")
+
 a4 = tables["sweepArr4"]
 off = {i: a4[i] for i in range(128) if abs(a4[i] - (2614 + 4 * i)) > 1e-6}
 claim("sweepArr4 matches 2614 + 4i MHz except step 99 (3002, not 3010) and step 104 (3026, not 3030)",

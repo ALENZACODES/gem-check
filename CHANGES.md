@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.3
+
+- Claims script: two more checks (10 in all). The firmware's sweep code reads only `sweepArr`, and that table reaches fields along the NV axis up to only about 0.56 mT.
+- Validation plan: the fixed dip versus artefact rule is always scored on held out sessions; the model only if labels suffice. Coil runs use a table that covers their field.
+- Governance version 1: changes to the governance rules go through the same process, and two contributors can block them.
+
 ## 0.3.2
 
 - Governance: a table of who decides what. Builders alone decide on their own records; two contributors can block a record format change; format 1.0 needs three contributors other than the maintainer; contributors rank priorities each quarter.
