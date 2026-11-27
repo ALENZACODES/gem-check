@@ -29,8 +29,9 @@
   0.00256
  ],
  "assumptions": [
-  "field projection along one NV axis class, not total field",
-  "one dip pair; ensembles can show up to four pairs",
+  "one field component, along one assumed NV axis class: the dip pair is taken to come from a single axis class, and which one is unknown without the crystal orientation; a lower bound on total field strength",
+  "one dip pair; ensembles can show up to four pairs (eight dips)",
+  "no magnet splitting of 6.0 MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings",
   "uncertainty is statistical only; no calibration error included",
   "temperature moves both dips together (about -74 kHz per K) and is not removed"
  ],

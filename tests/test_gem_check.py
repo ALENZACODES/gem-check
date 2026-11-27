@@ -64,6 +64,18 @@ def test_fit_on_active_fine_table():
     assert res["b_parallel_mt"][0] == pytest.approx(0.3, abs=0.01)
 
 
+def test_ok_result_states_axis_and_settings_assumptions():
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, strain_e_mhz=3.0, seed=1)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
+    assert res["status"] == "ok"
+    text = " ".join(res["assumptions"])
+    assert "one field component" in text and "assumed NV axis class" in text
+    assert "same light and microwave settings" in text
+    rec = record.make_record(sweeps, F4, simulated=True, microwave_setting="ADF4351 +5 dBm")
+    assert rec["schema_version"] == "0.3-draft"
+    assert rec["build"]["microwave_setting"] == "ADF4351 +5 dBm"
+
+
 def test_refuses_without_frequency_axis():
     sweeps, _ = simulate_sweeps(F4, n_sweeps=10)
     assert fit_sweeps(sweeps, record.UNKNOWN)["status"] == "refused"

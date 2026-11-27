@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.5
+
+- Fit results now state one field component with its axis assumption, and that the no magnet splitting is a low field approximation valid only at the same light and microwave settings.
+- Record format 0.3-draft: new optional `microwave_setting` field.
+- New docs/PHYSICS-ASSUMPTIONS.md (what is modelled, excluded or refused); more references in docs/REFERENCES.md.
+
 ## 0.3.4
 
 - Fit: optional uncertainty of the no magnet splitting (`--zero-field-split-err`), carried into the field error and the refusal floor. The splitting model is written out in the code and README.

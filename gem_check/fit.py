@@ -1,7 +1,7 @@
 """Fit the resonance dips in averaged sweeps and say plainly what the fit supports.
 
 The result always has a "status":
-  "ok"       two dips fitted; a field projection is reported with its assumptions
+  "ok"       two dips fitted; one field component is reported with its axis assumption
   "limited"  something was fitted but a field value is not supported (reasons given)
   "refused"  nothing defensible can be reported (reasons given)
 A fit produces parameters. Turning them into a field is a separate step with
@@ -147,9 +147,9 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spli
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                assumptions=[
-                   "field projection along one NV axis class, a lower bound on total field strength",
+                   "one field component, along one assumed NV axis class: the dip pair is taken to come from a single axis class, and which one is unknown without the crystal orientation; a lower bound on total field strength",
                    "one dip pair; ensembles can show up to four pairs (eight dips)",
-                   f"no magnet splitting of {z} MHz removed in quadrature",
+                   f"no magnet splitting of {z} MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings",
                    "uncertainty is statistical only; no calibration error included",
                    "temperature moves both dips together (about -74 kHz per K) and is not removed",
                ])
