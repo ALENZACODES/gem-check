@@ -82,3 +82,46 @@ def privacy_warnings(record):
             if pat.search(text):
                 out.append(f"{where} looks like it holds {what}; check it before sharing")
     return out
+
+
+def metadata_problems(record):
+    """Inconsistencies that make a capture hard to reuse. Returns a list of
+    messages; an empty list means none were found. load() still only checks
+    the checksum, so old records stay readable.
+    """
+    problems = []
+    sweeps = record.get("sweeps")
+    if not isinstance(sweeps, list) or not sweeps:
+        problems.append("sweeps is missing or empty")
+        return problems
+    n = record.get("n_sweeps")
+    if n != len(sweeps):
+        problems.append(f"n_sweeps is {n} but there are {len(sweeps)} sweeps")
+    length = len(sweeps[0])
+    if any(len(row) != length for row in sweeps):
+        problems.append("sweeps do not all have the same length")
+    freqs = record.get("frequency_mhz")
+    if freqs != UNKNOWN and freqs is not None:
+        if not isinstance(freqs, list):
+            problems.append("frequency_mhz is neither UNKNOWN nor a list")
+        elif len(freqs) != length:
+            problems.append("frequency axis length does not match sweep length")
+        elif any(not isinstance(x, (int, float)) for x in freqs):
+            problems.append("frequency axis holds a non-numeric value")
+    units = record.get("units") or {}
+    freq_unit = units.get("frequency")
+    if freq_unit != "MHz":
+        problems.append(f"frequency unit is {freq_unit!r}, not MHz")
+    if "signal" not in units:
+        problems.append("signal unit is missing")
+    if not isinstance(record.get("simulated"), bool):
+        problems.append("simulated is not a boolean")
+    form = (record.get("build") or {}).get("diamond_form")
+    known_forms = {None, UNKNOWN, "single_crystal", "microdiamond_powder", "nanodiamond"}
+    if form not in known_forms:
+        problems.append(f"diamond_form {form!r} is not a recognised value")
+    if "sweeps_sha256" in record:
+        raw = json.dumps(record["sweeps"], separators=(",", ":")).encode()
+        if hashlib.sha256(raw).hexdigest() != record["sweeps_sha256"]:
+            problems.append("sweeps do not match their checksum")
+    return problems

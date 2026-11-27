@@ -1,49 +1,50 @@
 {
- "snr": 40.2,
- "reduced_chi2": 1.167,
- "step_mhz": 4.0,
- "n_sweeps": 200,
- "warnings": [],
- "fwhm_mhz": [
-  10.051,
-  0.177
- ],
- "dip_centers_mhz": [
-  [
-   2841.9201,
-   0.1001
+  "snr": 40.2,
+  "reduced_chi2": 1.167,
+  "step_mhz": 4.0,
+  "n_sweeps": 200,
+  "warnings": [],
+  "fwhm_mhz": [
+    10.051,
+    0.177
   ],
-  [
-   2898.12,
-   0.1014
-  ]
- ],
- "splitting_mhz": [
-  56.2,
-  0.1425
- ],
- "status": "ok",
- "reasons": [],
- "b_parallel_mt": [
-  0.99694,
-  0.00256
- ],
- "error_budget": {
-  "fit_precision_mt": 0.00256,
-  "sweep_step_mt": 0.1427,
-  "frequency_axis": "not included: taken from the recorded table; a wrong table changes the result entirely",
-  "calibration": "not included: needs a calibrated reference field",
-  "model": "not included: low field approximation; transverse field, strain spread and temperature drift are not modelled"
- },
- "assumptions": [
-  "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
-  "one dip pair; ensembles can show up to four pairs (eight dips)",
-  "no magnet splitting of 6.0 MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings; it also absorbs strain and the temperature at that time",
-  "the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT) stays in z, so if its projection shares the axis with the applied field, the quadrature subtraction leaves cross terms; the estimate is only safe when the applied field is much larger than the ambient one",
-  "no minimum field was set: near zero field the response is not linear, so a small value is not safe",
-  "uncertainty is fit precision only: not sensitivity and not absolute accuracy; no calibration error included",
-  "temperature moves both dips together (about -74 kHz per K) and is not removed"
- ],
- "outcome": "estimate",
- "capture_simulated": true
+  "dip_centers_mhz": [
+    [
+      2841.9201,
+      0.1001
+    ],
+    [
+      2898.12,
+      0.1014
+    ]
+  ],
+  "splitting_mhz": [
+    56.2,
+    0.1425
+  ],
+  "status": "ok",
+  "reasons": [],
+  "b_parallel_mt": [
+    0.99694,
+    0.00256
+  ],
+  "error_budget": {
+    "fit_precision_mt": 0.00256,
+    "splitting_step_mt": 0.0714,
+    "one_dip_step_mt": 0.1427,
+    "frequency_axis": "not included: taken from the recorded table; a wrong table changes the result entirely",
+    "calibration": "not included: needs a calibrated reference field",
+    "model": "not included: low field approximation; transverse field, strain spread and temperature drift are not modelled"
+  },
+  "assumptions": [
+    "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
+    "one dip pair; ensembles can show up to four pairs (eight dips)",
+    "no magnet splitting of 6.0 MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings; it also absorbs strain and the temperature at that time",
+    "the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT) stays in z, so if its projection shares the axis with the applied field, the quadrature subtraction leaves cross terms; the estimate is only safe when the applied field is much larger than the ambient one",
+    "no minimum field was set: near zero field the response is not linear, so a small value is not safe",
+    "uncertainty is fit precision only: not sensitivity and not absolute accuracy; no calibration error included",
+    "temperature moves both dips together (about -74 kHz per K) and is not removed"
+  ],
+  "outcome": "estimate",
+  "capture_simulated": true
 }

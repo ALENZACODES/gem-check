@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.9
+
+- New tests decode `sweepArr` at every Uncut Gem commit that changed `firmware/src/sweep_array.h` (`tests/fixtures/sweeparr_history/`, AGPL excerpts). The name has pointed to different lists: 2806 MHz in 1 MHz steps (8225729), 2670 MHz in 3.125 MHz steps (61a6ad7), and 2854 MHz in 0.25 MHz steps from fe1c918 through the current fdc0fcb. Earlier commits (f02c485 to ce2bbb8) comment "starts at 2614, 128 steps, 4MHz", but those tables have 127 rows and are not used as an axis. The host paper's text (2.614 GHz to 3.126 GHz in 4 MHz steps) and Figure 3 caption (2838 + n MHz) both differ from the current table; that mismatch is documented in docs/PHYSICS-ASSUMPTIONS.md.
+- Unit conversions are named functions: `splitting_step_mt` is one table step in the splitting (4 MHz is about 0.07 mT, Δf/2γ) and `one_dip_step_mt` is one dip moved one step (about 0.14 mT, Δf/γ). Neither is an accuracy floor or an acceptance threshold. The fit error budget now reports both, replacing `sweep_step_mt`, which used γ rather than 2γ.
+- `record.metadata_problems` flags inconsistent metadata (n_sweeps, frequency axis length and units, unrecognised diamond form, checksum) without changing `load()` of existing records.
+- Validation plan: the field error limit is set before testing from the table spacing, the model's range, a calibrated reference and pilot data, not from a step size alone. The plan names Earth field treatment, an orientation model (one NV axis is not compared with a gaussmeter magnitude) and that the number of held out runs that must pass is published first.
+
 ## 0.3.8
 
 - Fit results carry an `outcome` that keeps reasons apart: estimate, missing_input, acquisition_failure, invalid_fit, inconclusive. Estimates carry an `error_budget`: fit precision and the sweep step in mT, with frequency axis, calibration and model error listed as not included.

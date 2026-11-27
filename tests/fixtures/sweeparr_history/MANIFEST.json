@@ -1,0 +1,108 @@
+{
+  "source_repo": "https://github.com/QuantumVillage/UncutGem",
+  "source_file": "firmware/src/sweep_array.h",
+  "licence": "AGPL-3.0 (Quantum Village)",
+  "head_checked": "fdc0fcb28f0962d59b279080658e2c11bf367494",
+  "commits": [
+    {
+      "commit": "6712c21c6ac4a67020d37e194aea1a5b39160b83",
+      "short": "6712c21",
+      "date": "2024-12-09",
+      "subject": "Add files via upload",
+      "fixture": "6712c21_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// start at 2872, 128 steps, 0.125MHz per step //byte sweepArr0125[128][6][5] = {",
+      "file_bytes": 157038
+    },
+    {
+      "commit": "f02c4856d16075663420462eabdd42383648b772",
+      "short": "f02c485",
+      "date": "2025-04-23",
+      "subject": "Update sweep_array.h",
+      "fixture": "f02c485_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// starts at 2614, 128 steps, 4MHz",
+      "file_bytes": 179428
+    },
+    {
+      "commit": "c7868aa1c56709154176fb6704678d77ca7d2a97",
+      "short": "c7868aa",
+      "date": "2025-04-23",
+      "subject": "Update sweep_array.h",
+      "fixture": "c7868aa_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// starts at 2614, 128 steps, 4MHz",
+      "file_bytes": 179428
+    },
+    {
+      "commit": "ce2bbb8cca267ce23265049e9201e21898b21e31",
+      "short": "ce2bbb8",
+      "date": "2025-06-23",
+      "subject": "Update sweep_array.h",
+      "fixture": "c7868aa_sweepArr.h",
+      "fixture_reused": true,
+      "comment": "// starts at 2614, 128 steps, 4MHz",
+      "file_bytes": 179426
+    },
+    {
+      "commit": "8225729722e667d2363d1d6ada7574bbbdb2b421",
+      "short": "8225729",
+      "date": "2025-06-30",
+      "subject": "Update sweep_array.h",
+      "fixture": "8225729_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// NEW MASTER LOOP // this one is 1MHz steps, from 2806, without leaving anything to the state machine's imagination...",
+      "file_bytes": 202144
+    },
+    {
+      "commit": "61a6ad7a68ce059804fb8116e4ecbcc1c77e1e9b",
+      "short": "61a6ad7",
+      "date": "2025-06-30",
+      "subject": "Update sweep_array.h",
+      "fixture": "61a6ad7_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// NEW MASTER LOOP // sweeping from 2670 MHz in 128 steps of size 3.125MHz, with nothing left to chance in the state machine's soul. -MC // byte sweepArr3125_2[128][6][5] = {",
+      "file_bytes": 224829
+    },
+    {
+      "commit": "fe1c91849c0456f95eccdf9b2b5901e66c5bda89",
+      "short": "fe1c918",
+      "date": "2025-07-08",
+      "subject": "Update sweep_array.h",
+      "fixture": "fe1c918_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// 2854, 0.25MHz steps, // byte sweepArr0_25[128][6][5] = {",
+      "file_bytes": 292679
+    },
+    {
+      "commit": "d5a2e7829e0e75100c0d2c7639aac41e7bae8780",
+      "short": "d5a2e78",
+      "date": "2025-07-08",
+      "subject": "Update sweep_array.h",
+      "fixture": "d5a2e78_sweepArr.h",
+      "fixture_reused": false,
+      "comment": "// 2854MHz start, 0.25MHz steps, // byte sweepArr0_25[128][6][5] = {",
+      "file_bytes": 292688
+    },
+    {
+      "commit": "898a673061cf1f6a00422e92580c33bbce1dc9a2",
+      "short": "898a673",
+      "date": "2025-07-23",
+      "subject": "Update sweep_array.h",
+      "fixture": "d5a2e78_sweepArr.h",
+      "fixture_reused": true,
+      "comment": "// 2854MHz start, 0.25MHz steps, // byte sweepArr0_25[128][6][5] = {",
+      "file_bytes": 315308
+    },
+    {
+      "commit": "fdc0fcb28f0962d59b279080658e2c11bf367494",
+      "short": "fdc0fcb",
+      "date": "2026-01-20",
+      "subject": "Merge pull request #9 from dbenoit1/main",
+      "fixture": "d5a2e78_sweepArr.h",
+      "fixture_reused": true,
+      "comment": "// 2854MHz start, 0.25MHz steps, // byte sweepArr0_25[128][6][5] = {",
+      "file_bytes": 315308
+    }
+  ]
+}

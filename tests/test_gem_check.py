@@ -164,7 +164,7 @@ def test_reproduce_claims_script_passes():
     root = Path(__file__).resolve().parents[1]
     r = subprocess.run([sys.executable, str(root / "scripts" / "reproduce_claims.py")], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
-    assert "10 of 10 claims reproduced" in r.stdout
+    assert "11 of 11 claims reproduced" in r.stdout
 
 
 def test_privacy_warnings_before_sharing():
@@ -252,5 +252,6 @@ def test_every_result_has_a_separate_outcome_and_estimates_carry_an_error_budget
     est = cases["estimate"][0]
     budget = est["error_budget"]
     assert budget["fit_precision_mt"] == est["b_parallel_mt"][1]
-    assert abs(budget["sweep_step_mt"] - 4.0 / 28.025) < 1e-3
+    assert abs(budget["splitting_step_mt"] - 4.0 / (2 * 28.025)) < 1e-3
+    assert abs(budget["one_dip_step_mt"] - 4.0 / 28.025) < 1e-3
     assert all("not included" in budget[k] for k in ("frequency_axis", "calibration", "model"))

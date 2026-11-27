@@ -11,7 +11,7 @@ stated assumptions, and the reported uncertainty is statistical only.
 import numpy as np
 from scipy.optimize import curve_fit
 
-from . import GAMMA_MHZ_PER_MT
+from . import GAMMA_MHZ_PER_MT, one_dip_step_mt, splitting_step_mt
 
 MIN_SWEEPS = 5
 MIN_SNR = 5.0
@@ -209,7 +209,8 @@ def _fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spl
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                error_budget={
                    "fit_precision_mt": round(b_err, 5),
-                   "sweep_step_mt": round(step / GAMMA_MHZ_PER_MT, 4),
+                   "splitting_step_mt": round(splitting_step_mt(step), 4),
+                   "one_dip_step_mt": round(one_dip_step_mt(step), 4),
                    "frequency_axis": "not included: taken from the recorded table; a wrong table changes the result entirely",
                    "calibration": "not included: needs a calibrated reference field",
                    "model": "not included: low field approximation; transverse field, strain spread and temperature drift are not modelled",

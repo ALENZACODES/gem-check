@@ -3,7 +3,8 @@
 Run from the repository root:  python scripts/reproduce_claims.py
 Each claim prints PASS or FAIL with the value it measured. Exit code 1 if any
 claim fails. Uses only files in this repository: the published firmware table
-file (tests/fixtures/sweep_array_fdc0fcb.h, Quantum Village, AGPL-3.0), the two
+file (tests/fixtures/sweep_array_fdc0fcb.h, Quantum Village, AGPL-3.0), the historical
+sweepArr excerpts in tests/fixtures/sweeparr_history/, the two
 real records in data/real/ and the light off plot dips in data/reference/.
 Field values here come from SIMULATED sweeps only.
 """
@@ -92,6 +93,31 @@ sw, _ = simulate_sweeps(a4, b_parallel_mt=2.0, seed=5)
 fz = fit_sweeps(sw, a4)
 claim("SIMULATED: no field is reported without the splitting measured with no magnet",
       fz["status"] == "limited" and "b_parallel_mt" not in fz, f"{fz['status']}: {fz['reasons'][0][:70]}...")
+
+import json  # noqa: E402
+hist = json.loads((root / "tests/fixtures/sweeparr_history/MANIFEST.json").read_text())
+decoded = {}
+skipped_early = []
+for entry in hist["commits"]:
+    tt = firmware.decode_tables((root / "tests/fixtures/sweeparr_history" / entry["fixture"]).read_text())
+    if "sweepArr" in tt:
+        aa = tt["sweepArr"]
+        st = sorted({round(b - x, 6) for x, b in zip(aa, aa[1:])})
+        decoded[entry["short"]] = (aa[0], aa[-1], st)
+    elif entry["short"] in ("f02c485", "c7868aa", "ce2bbb8"):
+        skipped_early.append(entry["short"])
+claim(
+    "sweepArr changed across Uncut Gem commits: 8225729 is 2806 to 2933 MHz in 1 MHz steps, "
+    "61a6ad7 is 2670 to 3066.875 MHz in 3.125 MHz steps, and fe1c918 through fdc0fcb is "
+    "2854 to 2885.75 MHz in 0.25 MHz steps; f02c485 to ce2bbb8 comment 2614 MHz in 4 MHz "
+    "steps but have 127 rows and are not used as an axis",
+    decoded.get("8225729") == (2806.0, 2933.0, [1.0])
+    and decoded.get("61a6ad7") == (2670.0, 3066.875, [3.125])
+    and decoded.get("fe1c918") == (2854.0, 2885.75, [0.25])
+    and decoded.get("fdc0fcb") == (2854.0, 2885.75, [0.25])
+    and skipped_early == ["f02c485", "c7868aa", "ce2bbb8"],
+    f"decoded={decoded}; skipped_early={skipped_early}",
+)
 
 print(f"\n{sum(results)} of {len(results)} claims reproduced")
 sys.exit(0 if all(results) else 1)
