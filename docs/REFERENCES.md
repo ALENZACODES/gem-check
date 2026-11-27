@@ -11,6 +11,7 @@ Published work behind Gem Check's checks and plans. Preprints are marked.
 - Schloss et al., Physical Review Applied 10, 034044 (2018). https://doi.org/10.1103/PhysRevApplied.10.034044 Four NV axes in one crystal; why Gem Check reports only the field along one axis.
 - Acosta et al., Physical Review Letters 104, 070801 (2010). https://doi.org/10.1103/PhysRevLett.104.070801 Zero field splitting moves with temperature, about 74 kHz per kelvin; one reason for control runs.
 - Dréau et al., Physical Review B 84, 195204 (2011). https://doi.org/10.1103/PhysRevB.84.195204 (arXiv:1108.0178) Light and microwave power broaden continuous wave ODMR lines; why records store both settings.
+- Ito, Tsukamoto, Ogawa, Teraji, Sasaki, Kobayashi, Journal of the Physical Society of Japan 92, 084701 (2023). https://doi.org/10.7566/JPSJ.92.084701 (arXiv:2307.04414) ODMR splitting falls as optical power rises, then levels off; why light power is recorded and held fixed.
 - Mittiga et al., Physical Review Letters 121, 246402 (2018). https://doi.org/10.1103/PhysRevLett.121.246402 (arXiv:1809.01668) Local electric fields from charges shape the zero field spectrum of NV ensembles; why z is measured, not assumed.
 - Dolde et al., Nature Physics 7, 459 (2011). https://doi.org/10.1038/nphys1969 (arXiv:1103.3432) NV spins respond to electric fields as well as magnetic fields.
 - Doherty et al., New Journal of Physics 16, 063067 (2014). https://doi.org/10.1088/1367-2630/16/6/063067 (arXiv:1402.4789) NV orientation in the lattice; why the axis is an assumption.
@@ -29,7 +30,7 @@ Published work behind Gem Check's checks and plans. Preprints are marked.
 
 ## Signal processing
 - Binder et al., Qudi, SoftwareX 6, 85 (2017). https://doi.org/10.1016/j.softx.2017.02.001
-- Homrighausen et al., Sensors 23, 1119 (2023). https://doi.org/10.3390/s23031119 A small network on an ESP32 reads field magnitude from ODMR spectra; its outliers came from faulty spectra.
+- Homrighausen et al., Sensors 23, 1119 (2023). https://doi.org/10.3390/s23031119 A small network on an ESP32 reads field magnitude from ODMR spectra; its data are not public (the paper says they may be obtained from the authors on request).
 - Yao et al., arXiv:2603.14728 (2026, preprint). https://arxiv.org/abs/2603.14728 Convolutional network inference for ODMR at low signal to noise.
 
 ## Where the field is going

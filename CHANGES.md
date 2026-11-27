@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.13
+
+- Physics notes: optical power can shift the measured splitting (Ito et al. 2023: the ODMR splitting falls as optical power rises, then levels off), so a no magnet baseline only carries over at the same light and microwave settings. A reference gaussmeter has its own offset and sits at a different position from the diamond; both enter the comparison uncertainty. The Lorentzian versus Voigt note and the default table's calculated cap of about 0.56 mT were already stated; they stay in the notes for the reviewer.
+
 ## 0.3.12
 
 - The browser page loads one published Quantum Village sweep on open and shows its short result line, so a reviewer can see a refusal without clicking.
