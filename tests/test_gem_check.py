@@ -144,3 +144,13 @@ def test_reproduce_claims_script_passes():
     r = subprocess.run([sys.executable, str(root / "scripts" / "reproduce_claims.py")], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
     assert "8 of 8 claims reproduced" in r.stdout
+
+
+def test_privacy_warnings_before_sharing():
+    rec = record.make_record([[1000] * 128], notes="ran at 43.6532, -79.3832, mail me at a.b@example.com",
+                             builder="gemfan", firmware_commit="/home/alice/UncutGem")
+    w = record.privacy_warnings(rec)
+    assert any("email" in x for x in w) and any("coordinates" in x for x in w)
+    assert any("build.firmware_commit" in x for x in w)
+    clean = record.make_record([[1000] * 128], notes="light off run", builder="gemfan")
+    assert record.privacy_warnings(clean) == []

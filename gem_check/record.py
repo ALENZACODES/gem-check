@@ -5,6 +5,7 @@ guessed. Simulated data must say so in "simulated".
 """
 import hashlib
 import json
+import re
 
 SCHEMA_VERSION = "0.2-draft"  # see RECORD-FORMAT.md
 UNKNOWN = "UNKNOWN"
@@ -50,3 +51,34 @@ def load(path):
     if hashlib.sha256(raw).hexdigest() != record["sweeps_sha256"]:
         raise ValueError("sweeps do not match their checksum")
     return record
+
+
+_PRIVACY_PATTERNS = [
+    ("an email address", re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")),
+    ("a phone number", re.compile(r"\+?\d[\d ()-]{8,}\d")),
+    ("map coordinates", re.compile(r"-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}")),
+    ("a home folder or user name in a path", re.compile(r"(/home/|/Users/|C:\\Users\\)[^/\\\s]+", re.I)),
+    ("a web link", re.compile(r"https?://\S+")),
+]
+
+
+def privacy_warnings(record):
+    """Text a builder should look at before sharing a record.
+
+    Checks the notes, every build field and a capture source for things that
+    could identify a person or place. It warns; the builder decides. Published
+    sources (with a repository) are expected to hold links and are skipped.
+    """
+    texts = {"notes": record.get("notes", "")}
+    texts.update({f"build.{k}": v for k, v in record.get("build", {}).items()})
+    src = record.get("source")
+    if isinstance(src, str):
+        texts["source"] = src
+    out = []
+    for where, text in texts.items():
+        if not isinstance(text, str):
+            continue
+        for what, pat in _PRIVACY_PATTERNS:
+            if pat.search(text):
+                out.append(f"{where} looks like it holds {what}; check it before sharing")
+    return out

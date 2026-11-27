@@ -69,7 +69,7 @@ When it reports a field, it is the projection along one NV axis class, from the 
 
 ## Use
 
-The test suite has 23 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
+The test suite has 24 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
 
 
 ```
@@ -97,7 +97,7 @@ python -m gem_check simulate SIMULATED.json --b-mt 1.0
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The record format is a draft to be settled with builders in public.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The record format is a draft to be settled with builders in public. Builders decide alone about their own records, two contributors can block a record format change, and format 1.0 needs three contributors other than me to agree. Nobody else has used these rules yet. To comment on the format, open a [record format feedback](https://github.com/ALENZACODES/gem-check/issues/new?template=record-format-feedback.md) issue.
 
 ## Licence
 

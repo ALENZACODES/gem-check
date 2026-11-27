@@ -41,7 +41,7 @@ Anyone should be able to take a saved capture, months later and on another machi
 
 ### What a record must not hold
 
-No street address, location, serial port names that reveal a user name, or other personal details. A builder who wants credit gives a handle. Location is left out on purpose.
+No street address, location, serial port names that reveal a user name, or other personal details. A builder who wants credit gives a handle. Location is left out on purpose. `builder` is optional. Before sharing, `gem_check.record.privacy_warnings` flags notes or build fields that look like an email address, phone number, coordinates, a home folder or a link; the builder decides what to change.
 
 ## Consent and licence
 

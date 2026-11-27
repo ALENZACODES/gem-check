@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.2
+
+- Governance: a table of who decides what. Builders alone decide on their own records; two contributors can block a record format change; format 1.0 needs three contributors other than the maintainer; contributors rank priorities each quarter.
+- `record.privacy_warnings`, also printed by `check`: flags emails, phone numbers, coordinates, home folders and links in notes and build fields before sharing.
+- Validation plan: a coil run where the fit refuses is inconclusive, not a pass.
+- Issue template for record format feedback.
+
 ## 0.3.1
 
 - `scripts/reproduce_claims.py`: one command that reproduces every number in the README and prints PASS or FAIL for each; CI runs it. Last output in `examples/claims_output.txt`.

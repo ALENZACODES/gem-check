@@ -55,6 +55,7 @@ def main(argv=None):
         base = [int(x) for x in a.light_off_steps.split(",")] if a.light_off_steps else None
         res = diagnose(rec["sweeps"], baseline_steps=base)
         res["capture_simulated"] = rec["simulated"]
+        res["privacy_warnings"] = record.privacy_warnings(rec)
         print(json.dumps(res, indent=1))
     elif a.cmd == "simulate":
         if a.table_file:

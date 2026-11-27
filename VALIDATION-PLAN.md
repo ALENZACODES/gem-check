@@ -25,7 +25,7 @@ The angle between the coil field and the NV axes is not known, so the fit cannot
 
 - the fitted field along the NV axis is linear in coil current within its stated uncertainty (one unknown slope per device);
 - every fitted value is at or below the total field from the reference meter, within the combined uncertainty of both (fit, meter, ambient field and coil geometry), since a projection cannot exceed the total. The physicist sets the exact threshold before any coil run;
-- or the fit refuses with a reason.
+A refusal is not a pass. If the fit refuses at most currents, the coil test for that device is recorded as inconclusive and published with the reasons; it does not count as validation.
 
 A device that gives confident values breaking either rule fails, and that result is published.
 
