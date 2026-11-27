@@ -22,6 +22,8 @@ flags: some dips sit where the light off reference also dips, so they may be ele
 flags: sweep level moves far more than the read noise: drift or a changing setup, so averaging these sweeps mixes different conditions
 ```
 
+Quantum Village's own notebooks already average sweeps and subtract a light off baseline (the background subtraction notebook by dbenoit1, Uncut Gem PRs #8 and #9). Gem Check builds on that by saving the axis and the control runs with the data.
+
 That is the point of the project. A saved sweep without its frequency axis and its control runs cannot be turned into a field reading by anyone, including me. The tool says so instead of guessing.
 
 ## Findings, each backed by a test
@@ -78,6 +80,10 @@ python -m gem_check simulate SIMULATED.json --b-mt 1.0
 - No reference checks against a coil or a gaussmeter.
 - No review yet by someone who works on NV sensing.
 - Several later tables in `sweep_array.h` decode with 126 or 127 rows, and two decode as non increasing. I have not checked those by hand.
+
+## Plan
+
+[VALIDATION-PLAN.md](VALIDATION-PLAN.md) sets out the control runs, coil reference runs, pass criteria, a bounded dip versus artefact model and the scope of the physicist review.
 
 ## Contributing
 

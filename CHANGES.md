@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.1
+
+- Added VALIDATION-PLAN.md: control runs, coil reference runs with pass criteria, a bounded dip versus artefact model, and a four session physicist review.
+- README credits the existing background subtraction notebook (Uncut Gem PRs #8 and #9).
+
 ## 0.2.0
 
 - Added real data: sweeps printed in two of Quantum Village's published Uncut Gem notebooks, saved as records with their repository, commit and caveats (`data/real/`, rebuilt by `scripts/import_qv_notebooks.py`).
