@@ -1,0 +1,144 @@
+"""Fit the resonance dips in averaged sweeps and say plainly what the fit supports.
+
+The result always has a "status":
+  "ok"       two dips fitted; a field projection is reported with its assumptions
+  "limited"  something was fitted but a field value is not supported (reasons given)
+  "refused"  nothing defensible can be reported (reasons given)
+A fit produces parameters. Turning them into a field is a separate step with
+stated assumptions, and the reported uncertainty is statistical only.
+"""
+import numpy as np
+from scipy.optimize import curve_fit
+
+from . import GAMMA_MHZ_PER_MT
+
+MIN_SWEEPS = 5
+MIN_SNR = 5.0
+EDGE_STEPS = 2
+
+
+def _model2(f, b0, b1, a1, c1, a2, c2, w):
+    half = w / 2.0
+    fm = f.mean()
+    base = b0 + b1 * (f - fm)
+    return base * (1 - a1 * half**2 / ((f - c1)**2 + half**2) - a2 * half**2 / ((f - c2)**2 + half**2))
+
+
+def _model1(f, b0, b1, a1, c1, w):
+    half = w / 2.0
+    fm = f.mean()
+    return (b0 + b1 * (f - fm)) * (1 - a1 * half**2 / ((f - c1)**2 + half**2))
+
+
+def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None):
+    """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN"."""
+    reasons, warnings = [], []
+    data = np.asarray(sweeps, dtype=float)
+    if data.ndim != 2 or data.shape[0] < MIN_SWEEPS:
+        return {"status": "refused", "reasons": [f"need at least {MIN_SWEEPS} complete sweeps to estimate noise"]}
+    if isinstance(freqs_mhz, str):
+        return {"status": "refused", "reasons": ["frequency axis is UNKNOWN: record which sweep table the firmware used"]}
+    f = np.asarray(freqs_mhz, dtype=float)
+    mean = data.mean(axis=0)
+    sem = data.std(axis=0, ddof=1) / np.sqrt(data.shape[0])
+    sem = np.where(sem > 0, sem, np.median(sem[sem > 0]) if np.any(sem > 0) else 1.0)
+    step = float(np.median(np.diff(f)))
+
+    # Baseline from the outer fifth of the sweep on each side
+    k = max(3, f.size // 5)
+    edge = np.r_[mean[:k], mean[-k:]]
+    base_level = float(np.median(edge))
+    depth = base_level - mean
+    smooth = np.convolve(depth, np.ones(3) / 3, mode="same")
+    i_min = int(np.argmax(smooth))
+    noise_of_mean = float(np.median(sem))
+    snr = float(smooth[i_min] / noise_of_mean) if noise_of_mean > 0 else 0.0
+    if snr < MIN_SNR:
+        return {"status": "refused", "snr": round(snr, 2),
+                "reasons": [f"deepest dip is {snr:.1f} times the noise of the mean; need {MIN_SNR}"]}
+
+    # Candidate second dip: deepest point at least ~2 linewidth guesses away
+    guess_w = max(4 * step, 6.0)
+    far = np.abs(f - f[i_min]) > guess_w
+    i_two = int(np.argmax(np.where(far, smooth, -np.inf))) if np.any(far) else None
+    two = i_two is not None and smooth[i_two] / noise_of_mean >= MIN_SNR
+    if two:
+        # A real second dip needs the signal to recover between the two minima
+        lo_i, hi_i = sorted([i_min, i_two])
+        valley = smooth[lo_i:hi_i + 1].min()
+        two = valley < 0.5 * min(smooth[i_min], smooth[i_two])
+
+    b0 = base_level
+    try:
+        if two:
+            c1, c2 = sorted([f[i_min], f[i_two]])
+            a = max(smooth[i_min], smooth[i_two]) / b0
+            p0 = [b0, 0.0, a, c1, a, c2, guess_w]
+            lo = [0, -np.inf, 0, f[0], 0, f[0], step / 2]
+            hi = [np.inf, np.inf, 1, f[-1], 1, f[-1], f[-1] - f[0]]
+            popt, pcov = curve_fit(_model2, f, mean, p0=p0, sigma=sem, absolute_sigma=True, bounds=(lo, hi), maxfev=20000)
+            resid = (mean - _model2(f, *popt)) / sem
+        else:
+            p0 = [b0, 0.0, smooth[i_min] / b0, f[i_min], guess_w]
+            lo = [0, -np.inf, 0, f[0], step / 2]
+            hi = [np.inf, np.inf, 1, f[-1], f[-1] - f[0]]
+            popt, pcov = curve_fit(_model1, f, mean, p0=p0, sigma=sem, absolute_sigma=True, bounds=(lo, hi), maxfev=20000)
+            resid = (mean - _model1(f, *popt)) / sem
+    except (RuntimeError, ValueError) as exc:
+        return {"status": "refused", "snr": round(snr, 2), "reasons": [f"fit did not converge: {exc}"]}
+
+    perr = np.sqrt(np.diag(pcov))
+    if two and popt[3] > popt[5]:
+        popt[[2, 3, 4, 5]] = popt[[4, 5, 2, 3]]
+        perr[[2, 3, 4, 5]] = perr[[4, 5, 2, 3]]
+    dof = max(1, f.size - len(popt))
+    red_chi2 = float(np.sum(resid**2) / dof)
+    out = {"snr": round(snr, 2), "reduced_chi2": round(red_chi2, 3), "step_mhz": step,
+           "n_sweeps": int(data.shape[0]), "warnings": warnings}
+    width, width_err = float(popt[-1]), float(perr[-1])
+    if not np.all(np.isfinite(perr)) or np.any(perr[2:] == 0):
+        return {**out, "status": "refused", "reasons": ["fit ran into a parameter bound; the dip model does not describe this sweep"]}
+    out["fwhm_mhz"] = [round(width, 3), round(width_err, 3)]
+    if step > width / 2:
+        warnings.append(f"step {step} MHz is more than half the fitted linewidth; centres rest on few points")
+    if red_chi2 > 3:
+        warnings.append("residuals are larger than the noise; the dip shape model may be wrong")
+
+    centers = [(popt[3], perr[3])] + ([(popt[5], perr[5])] if two else [])
+    for c, _ in centers:
+        if c - f[0] < EDGE_STEPS * step or f[-1] - c < EDGE_STEPS * step:
+            reasons.append(f"a dip at {c:.2f} MHz sits at the sweep edge; widen the sweep")
+    out["dip_centers_mhz"] = [[round(float(c), 4), round(float(e), 4)] for c, e in centers]
+
+    if reasons:
+        out.update(status="refused", reasons=reasons)
+        return out
+    if not two:
+        out.update(status="limited", reasons=[
+            "only one dip resolved: the splitting is below what this sweep can separate, "
+            "so no field value is reported"])
+        return out
+
+    split = float(popt[5] - popt[3])
+    split_err = float(np.hypot(perr[3], perr[5]))
+    out["splitting_mhz"] = [round(split, 4), round(split_err, 4)]
+    if split < width:
+        out.update(status="limited", reasons=["dips overlap by more than one linewidth; splitting is not trustworthy"])
+        return out
+    if zero_field_splitting_mhz is None:
+        warnings.append("no zero field reference given: strain splitting is counted as field")
+        z = 0.0
+    else:
+        z = float(zero_field_splitting_mhz)
+    eff = max(split**2 - z**2, 0.0) ** 0.5
+    b = eff / (2 * GAMMA_MHZ_PER_MT)
+    b_err = (split / eff * split_err / (2 * GAMMA_MHZ_PER_MT)) if eff > 0 else float("nan")
+    out.update(status="ok", reasons=[],
+               b_parallel_mt=[round(b, 5), round(b_err, 5)],
+               assumptions=[
+                   "field projection along one NV axis class, not total field",
+                   "one dip pair; ensembles can show up to four pairs",
+                   "uncertainty is statistical only; no calibration error included",
+                   "temperature moves both dips together (about -74 kHz per K) and is not removed",
+               ])
+    return out
