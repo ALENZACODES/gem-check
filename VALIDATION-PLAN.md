@@ -4,7 +4,7 @@ How Gem Check would be tested on real hardware, what counts as passing, and what
 
 ## 1. Own builds and control runs
 
-Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table. The default table (`sweepArr`, 2854 to 2885.75 MHz, the only table the firmware's sweep code reads) only covers fields along the NV axis up to about 0.56 mT, so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
+Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table, and records its LED and microwave settings, which stay fixed across a session and its control runs (line width, contrast and the no magnet splitting all change with power). The default table (`sweepArr`, 2854 to 2885.75 MHz, the only table the firmware's sweep code reads) only covers fields along the NV axis up to about 0.56 mT, so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
 
 Minimum result if only one sensor works: one device with recorded axis, control runs and coil results or documented failures. Everything else in this plan builds on that. If no sensor works, the result is the tested software, the published build attempts and a plain statement that physical validation is unfinished.
 
@@ -23,7 +23,7 @@ Coil runs use a sweep table that covers the coil's field at every current. A coi
 
 The angle between the coil field and the NV axes is not known, so the fit cannot be expected to equal the coil field. Pass, per device:
 
-- the fitted field along the NV axis is linear in coil current within its stated uncertainty (one unknown slope per device);
+- the fitted field component (along the assumed NV axis class) is linear in coil current within its stated uncertainty (one unknown slope per device);
 - every fitted value is at or below the total field from the reference meter, within the combined uncertainty of both (fit, meter, ambient field and coil geometry), since a projection cannot exceed the total. The physicist sets the exact threshold before any coil run;
 A refusal is not a pass. If the fit refuses at most currents, the coil test for that device is recorded as inconclusive and published with the reasons; it does not count as validation.
 
