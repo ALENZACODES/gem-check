@@ -21,4 +21,7 @@ const log = ["Let's cook...", "LOOP", ...Array.from({ length: 128 }, (_, i) => S
 const p = G.parseSerial(log);
 assert.strictEqual(p.sweeps.length, 1);
 assert.strictEqual(p.report.dropped_incomplete, 1);
+const pcbLine = G.resultLine({ nSweeps: load("qv-46609ac-pcb-notebook.json").sweeps.length, table: "" });
+assert.ok(pcbLine.includes("frequency table is missing"), pcbLine);
+
 console.log("browser checks agree with the Python results");

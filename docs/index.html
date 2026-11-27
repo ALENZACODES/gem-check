@@ -88,6 +88,8 @@ $("qv1").onclick = () => loadQV("qv-46609ac-pcb-notebook.json", "Uncut Gem noteb
 $("qv2").onclick = () => loadQV("qv-676e291-checkpoint-notebook.json", "Uncut Gem checkpoint notebook, commit 676e291");
 $("usepub").onclick = () => { $("off").value = PUB.join(","); };
 $("run").onclick = () => { const p = GemCheck.parseSerial($("log").value); show(p.sweeps, "Your pasted log", p.report); };
+// Show one published sweep's result line on load, so a reviewer sees it without clicking.
+loadQV("qv-46609ac-pcb-notebook.json", "Uncut Gem notebook, commit 46609ac");
 </script>
 </body>
 </html>

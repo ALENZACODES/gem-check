@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.12
+
+- The browser page loads one published Quantum Village sweep on open and shows its short result line, so a reviewer can see a refusal without clicking.
+- Validation plan: the dropped quadrature cross term 2·B_applied·B_ambient is stated explicitly; a coil comparison is a limited accuracy check, not a calibration. (PHYSICS-ASSUMPTIONS.md already noted the cross term.)
+
 ## 0.3.11
 
 - Physics notes: a delivered-frequency check must not use the no-magnet dip centre, which moves with temperature and strain; the splitting is first-order insensitive to a shift in D. With 0.25 MHz steps, a low-strain single crystal may partly resolve the nitrogen 14 hyperfine triplet and bias a single Lorentzian. The 1 MHz table at commit 8225729 has a calculated limit of about 2.2 mT if z is zero (same method as the 0.56 mT figure), with about 0.018 mT per splitting step. Near zero field, strain and electric terms can often dominate in ensembles, rather than always doing so.

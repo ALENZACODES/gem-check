@@ -63,7 +63,7 @@ Pass: it beats the plain rule on held out sessions, measured as the share of dip
 
 - How the field comes out of the splitting: splitting = sqrt(z² + (2γB)²), with z the splitting in the no magnet run and γ about 28 MHz per mT, so B = sqrt(splitting² − z²) / 2γ (`gem_check/fit.py`). The uncertainty of z is carried into the error and the refusal floor.
 - A "no magnet" run still sits in the ambient field (the Earth's field is about 0.05 mT), so z holds strain and ambient field together. Coil runs measure the change from the zero current run at the same position, not an absolute field.
-- Subtracting the no magnet splitting in quadrature is only safe when the applied field is much larger than the ambient one; the coil series fit above estimates the ambient projection instead. These runs are a limited check of the fit, not a calibration.
+- Subtracting the no magnet splitting in quadrature is only safe when the applied field is much larger than the ambient one. The dropped cross term 2·B_applied·B_ambient means that baseline does not fully remove the ambient field; the coil series fit above estimates the ambient projection instead. These runs are a limited accuracy check of the fit, not a calibration.
 - "Total" from the reference meter assumes it reads all three axes; the meter quote must say so. A one-axis NV projection must not be scored against that total without an orientation model.
 - Any new sweep table added for coil runs is decoded and checked the same way as the published ones before use, since two published tables already decode badly.
 - A delivered-frequency check must not use the no-magnet dip centre, which moves with temperature and strain; the splitting does not, to first order.
