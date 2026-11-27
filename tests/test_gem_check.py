@@ -154,3 +154,15 @@ def test_privacy_warnings_before_sharing():
     assert any("build.firmware_commit" in x for x in w)
     clean = record.make_record([[1000] * 128], notes="light off run", builder="gemfan")
     assert record.privacy_warnings(clean) == []
+
+
+def test_no_magnet_splitting_uncertainty_widens_the_error_and_the_floor():
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, seed=5)
+    a = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
+    b = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, zero_field_splitting_err_mhz=3.0)
+    assert a["status"] == b["status"] == "ok"
+    assert b["b_parallel_mt"][1] > a["b_parallel_mt"][1]
+    assert abs(a["b_parallel_mt"][0] - b["b_parallel_mt"][0]) < 1e-9
+    split = (a["b_parallel_mt"][0] * 2 * 28.025) ** 2 + 36.0
+    near = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split ** 0.5 - 1.0, zero_field_splitting_err_mhz=5.0)
+    assert near["status"] == "limited" and "combined uncertainty" in near["reasons"][0]

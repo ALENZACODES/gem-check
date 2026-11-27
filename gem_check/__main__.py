@@ -2,7 +2,7 @@
 
   decode  sweep_array.h            list every sweep table and its frequency range
   parse   serial.log sweep_array.h out.json [--table NAME] [--field value ...]
-  fit     capture.json [--zero-field-split MHZ]
+  fit     capture.json [--zero-field-split MHZ [--zero-field-split-err MHZ]]
   check   capture.json [--light-off-steps 19,53,86,116]   level, drift, noise and dips; needs no axis
   simulate out.json [--table-file sweep_array.h --table NAME] [--b-mt 1.0] [--seed 0]
 """
@@ -23,7 +23,7 @@ def main(argv=None):
     p = sub.add_parser("parse"); p.add_argument("log"); p.add_argument("header"); p.add_argument("out")
     p.add_argument("--table", default="sweepArr")
     p.add_argument("--field", action="append", default=[], help="build detail as key=value")
-    f = sub.add_parser("fit"); f.add_argument("capture"); f.add_argument("--zero-field-split", type=float)
+    f = sub.add_parser("fit"); f.add_argument("capture"); f.add_argument("--zero-field-split", type=float); f.add_argument("--zero-field-split-err", type=float, default=0.0)
     c = sub.add_parser("check"); c.add_argument("capture"); c.add_argument("--light-off-steps")
     s = sub.add_parser("simulate"); s.add_argument("out"); s.add_argument("--table-file"); s.add_argument("--table", default="sweepArr4")
     s.add_argument("--b-mt", type=float, default=1.0); s.add_argument("--seed", type=int, default=0)
@@ -47,7 +47,7 @@ def main(argv=None):
         print(json.dumps(rep))
     elif a.cmd == "fit":
         rec = record.load(a.capture)
-        res = fit_sweeps(rec["sweeps"], rec["frequency_mhz"], a.zero_field_split)
+        res = fit_sweeps(rec["sweeps"], rec["frequency_mhz"], a.zero_field_split, a.zero_field_split_err)
         res["capture_simulated"] = rec["simulated"]
         print(json.dumps(res, indent=1))
     elif a.cmd == "check":

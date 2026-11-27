@@ -43,6 +43,14 @@ Held out runs are split by session (and by device once there are several), never
 
 Pass: it beats the plain rule on held out sessions, measured as the share of dips labelled correctly. If it does not, that result is published. A test across devices is not planned for this year; it would wait until at least six devices have shared runs.
 
+## 3b. Physics notes for the reviewer
+
+- How the field comes out of the splitting: splitting = sqrt(z² + (2γB)²), with z the splitting in the no magnet run and γ about 28 MHz per mT, so B = sqrt(splitting² − z²) / 2γ (`gem_check/fit.py`). The uncertainty of z is carried into the error and the refusal floor.
+- A "no magnet" run still sits in the ambient field (the Earth's field is about 0.05 mT), so z holds strain and ambient field together. Coil runs measure the change from the zero current run at the same position, not an absolute field.
+- The coil bound is one sided: a fit that reads too low still passes "not above the reference total". The linearity check across currents only partly catches that. These runs are a limited check of the fit, not a calibration.
+- "Total" from the reference meter assumes it reads all three axes; the meter quote must say so.
+- Any new sweep table added for coil runs is decoded and checked the same way as the published ones before use, since two published tables already decode badly.
+
 ## 4. Physicist review
 
 A paid review in four sessions, each with a written note published in the repository. No reviewer has been approached yet; the rate needs a quote. If no reviewer is contracted, the fit stays in refuse only mode (no field values published as measurements) and records and control runs continue.

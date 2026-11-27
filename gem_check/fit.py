@@ -30,7 +30,7 @@ def _model1(f, b0, b1, a1, c1, w):
     return (b0 + b1 * (f - fm)) * (1 - a1 * half**2 / ((f - c1)**2 + half**2))
 
 
-def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None):
+def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0):
     """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN"."""
     reasons, warnings = [], []
     data = np.asarray(sweeps, dtype=float)
@@ -132,14 +132,18 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None):
             "splitting (CLI: --zero-field-split)"])
         return out
     z = float(zero_field_splitting_mhz)
-    if split - z < 2 * split_err:
+    z_err = float(zero_field_splitting_err_mhz or 0.0)
+    diff_err = (split_err**2 + z_err**2) ** 0.5
+    if split - z < 2 * diff_err:
         out.update(status="limited", reasons=[
-            f"splitting {split:.3f} MHz is within twice its uncertainty of the no magnet splitting "
+            f"splitting {split:.3f} MHz is within twice the combined uncertainty of the no magnet splitting "
             f"{z:.3f} MHz: no field can be told apart from zero"])
         return out
+    # splitting = sqrt(z**2 + (2 * gamma * B)**2), so B = sqrt(splitting**2 - z**2) / (2 * gamma)
     eff = max(split**2 - z**2, 0.0) ** 0.5
     b = eff / (2 * GAMMA_MHZ_PER_MT)
-    b_err = (split / eff * split_err / (2 * GAMMA_MHZ_PER_MT)) if eff > 0 else float("nan")
+    b_err = (((split * split_err) ** 2 + (z * z_err) ** 2) ** 0.5 / eff / (2 * GAMMA_MHZ_PER_MT)
+             if eff > 0 else float("nan"))
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                assumptions=[

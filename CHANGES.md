@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.4
+
+- Fit: optional uncertainty of the no magnet splitting (`--zero-field-split-err`), carried into the field error and the refusal floor. The splitting model is written out in the code and README.
+- Validation plan: physics notes on the ambient field in no magnet runs, the one sided coil bound, a three axis reference meter, and checking any new sweep table.
+
 ## 0.3.3
 
 - Claims script: two more checks (10 in all). The firmware's sweep code reads only `sweepArr`, and that table reaches fields along the NV axis up to only about 0.56 mT.
