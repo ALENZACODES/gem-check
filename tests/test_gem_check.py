@@ -50,7 +50,7 @@ def test_record_marks_unknowns_and_checks_integrity(tmp_path):
 @pytest.mark.parametrize("b_mt", [1.0, 2.0, 3.0])
 def test_fit_recovers_simulated_field_within_uncertainty(b_mt):
     sweeps, truth = simulate_sweeps(F4, b_parallel_mt=b_mt, strain_e_mhz=3.0, seed=1)
-    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     assert res["status"] == "ok"
     b, err = res["b_parallel_mt"]
     assert abs(b - b_mt) < 4 * err + 0.01
@@ -59,21 +59,30 @@ def test_fit_recovers_simulated_field_within_uncertainty(b_mt):
 def test_fit_on_active_fine_table():
     freqs = firmware.active_table(FIXTURE.read_text())
     sweeps, _ = simulate_sweeps(freqs, b_parallel_mt=0.3, seed=2)
-    res = fit_sweeps(sweeps, freqs, zero_field_splitting_mhz=6.0)
+    res = fit_sweeps(sweeps, freqs, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     assert res["status"] == "ok"
     assert res["b_parallel_mt"][0] == pytest.approx(0.3, abs=0.01)
 
 
 def test_ok_result_states_axis_and_settings_assumptions():
     sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, strain_e_mhz=3.0, seed=1)
-    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     assert res["status"] == "ok"
     text = " ".join(res["assumptions"])
-    assert "one field component" in text and "assumed NV axis class" in text
-    assert "same light and microwave settings" in text
-    rec = record.make_record(sweeps, F4, simulated=True, microwave_setting="ADF4351 +5 dBm")
-    assert rec["schema_version"] == "0.3-draft"
+    assert "field projection along an assumed NV axis" in text
+    assert "same light and microwave settings" in text and "not zero field" in text
+    rec = record.make_record(sweeps, F4, simulated=True, microwave_setting="ADF4351 +5 dBm", diamond_form="single_crystal")
+    assert rec["schema_version"] == "0.4-draft"
     assert rec["build"]["microwave_setting"] == "ADF4351 +5 dBm"
+
+
+@pytest.mark.parametrize("form", ["UNKNOWN", "microdiamond_powder"])
+def test_no_field_projection_unless_single_crystal(form):
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, strain_e_mhz=3.0, seed=1)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form=form)
+    assert res["status"] == "limited" and "b_parallel_mt" not in res
+    assert "single crystal" in res["reasons"][0]
+    assert res["splitting_mhz"][0] > 100
 
 
 def test_refuses_without_frequency_axis():
@@ -94,7 +103,7 @@ def test_refuses_with_too_few_sweeps():
 
 def test_zero_field_gives_no_field_value():
     sweeps, _ = simulate_sweeps(F4, b_parallel_mt=0.0, seed=3)
-    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     assert res["status"] in ("limited", "refused")
     assert "b_parallel_mt" not in res
 
@@ -102,7 +111,7 @@ def test_zero_field_gives_no_field_value():
 def test_dip_outside_window_is_refused():
     freqs = firmware.active_table(FIXTURE.read_text())  # 2854 to 2885.75 MHz
     sweeps, _ = simulate_sweeps(freqs, b_parallel_mt=0.55, seed=4)  # dips near the edges
-    res = fit_sweeps(sweeps, freqs, zero_field_splitting_mhz=6.0)
+    res = fit_sweeps(sweeps, freqs, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     assert res["status"] != "ok"
 
 
@@ -134,7 +143,7 @@ def test_field_needs_the_no_magnet_splitting():
 def test_splitting_close_to_the_no_magnet_floor_is_not_a_field():
     sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, seed=5)
     split = fit_sweeps(sweeps, F4)["splitting_mhz"][0]
-    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split - 0.01)
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split - 0.01, diamond_form="single_crystal")
     assert res["status"] == "limited" and "apart from zero" in res["reasons"][0]
 
 
@@ -170,11 +179,31 @@ def test_privacy_warnings_before_sharing():
 
 def test_no_magnet_splitting_uncertainty_widens_the_error_and_the_floor():
     sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, seed=5)
-    a = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0)
-    b = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, zero_field_splitting_err_mhz=3.0)
+    a = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
+    b = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, zero_field_splitting_err_mhz=3.0, diamond_form="single_crystal")
     assert a["status"] == b["status"] == "ok"
     assert b["b_parallel_mt"][1] > a["b_parallel_mt"][1]
     assert abs(a["b_parallel_mt"][0] - b["b_parallel_mt"][0]) < 1e-9
     split = (a["b_parallel_mt"][0] * 2 * 28.025) ** 2 + 36.0
-    near = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split ** 0.5 - 1.0, zero_field_splitting_err_mhz=5.0)
+    near = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split ** 0.5 - 1.0, zero_field_splitting_err_mhz=5.0, diamond_form="single_crystal")
     assert near["status"] == "limited" and "combined uncertainty" in near["reasons"][0]
+
+
+def _coil_data(z0=6.0, b0=0.04, k=0.02, err=0.15, seed=3):
+    import numpy as np
+    from gem_check import GAMMA_MHZ_PER_MT
+    rng = np.random.default_rng(seed)
+    cur = np.arange(-100, 101, 25.0)
+    split = np.sqrt(z0**2 + (2 * GAMMA_MHZ_PER_MT * (b0 + k * cur))**2) + rng.normal(0, err, cur.size)
+    return cur, split, np.full(cur.size, err)
+
+
+def test_coil_series_recovers_ambient_offset_and_slope():
+    from gem_check.coil import fit_coil_series
+    cur, split, err = _coil_data()
+    res = fit_coil_series(cur, split, err, min_field_mt=0.2)
+    assert res["status"] == "ok"
+    k, ke = res["coil_projection_mt_per_ma"]
+    assert abs(k - 0.02) < 4 * ke
+    assert res["runs_below_minimum_field"] >= 1
+    assert fit_coil_series(cur, split, err)["status"] == "refused"

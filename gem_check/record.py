@@ -7,11 +7,11 @@ import hashlib
 import json
 import re
 
-SCHEMA_VERSION = "0.3-draft"  # see RECORD-FORMAT.md
+SCHEMA_VERSION = "0.4-draft"  # see RECORD-FORMAT.md
 UNKNOWN = "UNKNOWN"
 
 BUILD_FIELDS = [
-    "board_revision", "firmware_commit", "sweep_table", "diamond_source",
+    "board_revision", "firmware_commit", "sweep_table", "diamond_source", "diamond_form",
     "light_source", "microwave_setting", "photodiode", "amplifier_gain", "shielding", "magnet_setup",
     "condition",  # e.g. "light_off_baseline", "no_magnet", "coil_current_mA=..."
     "temperature_c", "builder", "licence",

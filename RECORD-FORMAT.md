@@ -1,4 +1,4 @@
-# Capture record format, version 0.3-draft
+# Capture record format, version 0.4-draft
 
 This is a proposal. It is meant to be argued over in public issues by people who build and use Uncut Gem sensors, and it will change. `gem_check/record.py` writes and reads it.
 
@@ -10,7 +10,7 @@ Anyone should be able to take a saved capture, months later and on another machi
 
 | Field | Required | Meaning |
 |---|---|---|
-| `schema_version` | yes | `"0.3-draft"` for this version. Readers also accept `"0.2-draft"`, which has no `microwave_setting`. |
+| `schema_version` | yes | `"0.4-draft"` for this version. Readers also accept `"0.3-draft"` (no `diamond_form`) and `"0.2-draft"` (no `microwave_setting`). |
 | `simulated` | yes | `true` for made up data. Simulated and real data are never mixed in one record. |
 | `sweeps` | yes | List of sweeps. Each sweep is the list of readings as printed by the firmware (128 integers in mV for current firmware). Never edited. |
 | `sweeps_sha256` | yes | SHA-256 of `sweeps` written as compact JSON. A record whose sweeps do not match is rejected on load. |
@@ -29,6 +29,7 @@ Anyone should be able to take a saved capture, months later and on another machi
 | `firmware_commit` | git SHA | Ties the record to the exact code. |
 | `sweep_table` | `sweepArr` | Which table in `sweep_array.h` was compiled in. This sets the frequency axis. |
 | `diamond_source` | supplier and part | Diamonds differ in NV density and strain. |
+| `diamond_form` | `single_crystal`, `microdiamond_powder`, `nanodiamond` | A field projection along one NV axis is only defined for a single crystal. For any other form, or `UNKNOWN`, the fit reports the splitting only. |
 | `light_source` | LED part, current | Light level changes contrast and linewidth. Keep it fixed across a session and its control runs. |
 | `microwave_setting` | ADF4351 output power register, amplifier, antenna loop | Microwave power broadens the dips and changes contrast, so the no magnet splitting only carries over to runs at the same light and microwave settings. |
 | `photodiode` | part | |
@@ -59,6 +60,7 @@ Open licences cannot be withdrawn. A builder can ask for a record to be left out
 
 ## Changes
 
+- 0.4-draft: added `diamond_form`, because low cost builds often use randomly oriented microdiamonds, where there is no single NV axis. Optional field, so MINOR.
 - 0.3-draft: added `microwave_setting`, because linewidth, contrast and the no magnet splitting depend on light and microwave power (Dréau et al. 2011). Optional field, so MINOR.
 - 0.2-draft: added `source`, so published data can carry its repository, commit and caveats. Added `microwave_off` to the suggested conditions after the light off comparison in `examples/real_capture_report.txt`.
 - 0.1-draft: first version.

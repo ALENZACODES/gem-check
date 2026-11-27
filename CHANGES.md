@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.6
+
+- Fit: a field projection is reported only when `diamond_form` is `single_crystal` (new record field, format 0.4-draft; CLI `--diamond-form`). Output says "field projection along an assumed NV axis", magnitude only, and that the no magnet run still holds the ambient field.
+- New `gem_check/coil.py`: fits a whole coil series for zero field splitting, ambient projection and coil slope together, above a minimum field set in advance; refuses without that minimum.
+- Validation plan: the coil pass rule is now a set of conditions fixed before any run (baseline, geometry, reference uncertainty, minimum field, combined uncertainty), replacing "never above the meter's total".
+- Claims: the sweepArr range note now also gives about 0.43 mT for a 20 MHz no magnet splitting.
+- Tested the periodic dip question (see docs/PHYSICS-ASSUMPTIONS.md).
+
 ## 0.3.5
 
 - Fit results now state one field component with its axis assumption, and that the no magnet splitting is a low field approximation valid only at the same light and microwave settings.

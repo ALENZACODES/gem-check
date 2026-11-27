@@ -41,8 +41,12 @@ used = sorted(set(re.findall(r"\b(sweepArr\w*)\[", cpp)))
 claim("The firmware's sweep code (adf4350.cpp) reads only the table named sweepArr",
       used == ["sweepArr"], f"tables indexed in adf4350.cpp: {used}")
 
-claim("sweepArr reaches fields along the NV axis up to only about 0.56 mT (dips at 2870 +/- 28 MHz per mT)",
-      0.55 <= (a[-1] - 2870.0) / 28.0 <= 0.57, f"upper dip limit {a[-1]} MHz -> {(a[-1] - 2870.0) / 28.0:.3f} mT")
+half = min(a[-1] - 2870.0, 2870.0 - a[0])  # room on the tighter side of 2870 MHz
+b_max0 = (a[-1] - 2870.0) / 28.0
+b_max20 = ((a[-1] - 2870.0) ** 2 - 10.0 ** 2) ** 0.5 / 28.0  # 20 MHz no magnet splitting, so 10 MHz each side
+claim("sweepArr reaches fields along the NV axis up to about 0.56 mT with no zero field splitting, about 0.43 mT with a 20 MHz one",
+      0.55 <= b_max0 <= 0.57 and 0.42 <= b_max20 <= 0.44 and half >= a[-1] - 2870.0,
+      f"upper dip limit {a[-1]} MHz -> {b_max0:.3f} mT; with 20 MHz splitting {b_max20:.3f} mT")
 
 a4 = tables["sweepArr4"]
 off = {i: a4[i] for i in range(128) if abs(a4[i] - (2614 + 4 * i)) > 1e-6}
@@ -59,7 +63,7 @@ worst, at = 0.0, None
 for i in range(15):
     b = round(4.6 + 0.05 * i, 3)  # same grid as examples/axis_figure.py
     sw, _ = simulate_sweeps(a4, b_parallel_mt=b, seed=0)
-    fa = fit_sweeps(sw, assumed, zero_field_splitting_mhz=6.0)
+    fa = fit_sweeps(sw, assumed, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     if "b_parallel_mt" in fa and abs(fa["b_parallel_mt"][0] - b) > worst:
         worst, at = abs(fa["b_parallel_mt"][0] - b), b
 claim("SIMULATED: the commented axis shifts the field estimate by up to about 0.05 mT near those steps",

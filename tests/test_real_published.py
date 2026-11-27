@@ -53,3 +53,23 @@ def test_simulated_resonance_not_matched_to_unrelated_baseline():
 def test_browser_copies_match_the_records():
     for name in ("qv-46609ac-pcb-notebook.json", "qv-676e291-checkpoint-notebook.json"):
         assert (ROOT / "docs/data" / name).read_bytes() == (ROOT / "data/real" / name).read_bytes()
+
+
+def test_periodic_dips_are_not_a_no_magnet_nv_spectrum():
+    """The open question in docs/PHYSICS-ASSUMPTIONS.md, tested on the published data and tables."""
+    from gem_check import firmware
+    text = (ROOT / "tests/fixtures/sweep_array_fdc0fcb.h").read_text()
+    tables = firmware.decode_tables(text)
+    dips = [f["step"] for f in diagnose(record.load(PCB)["sweeps"])["features"]]
+    gaps = np.diff(dips).tolist()
+    assert dips == [19, 52, 86, 118] and gaps == [33, 34, 32]
+    # Under either usable axis the four dips spread across the sweep, evenly spaced in frequency,
+    # which is not the one dip or one strain split pair a no magnet NV spectrum shows.
+    for name in ("sweepArr", "sweepArr4"):
+        f = [tables[name][s] for s in dips]
+        df = np.diff(f)
+        assert len(set(np.round(df / df.mean(), 1))) <= 2 and (f[-1] - f[0]) > 20
+    # The refused wide tables wrap round about every 33 steps, the same period as the dips.
+    skipped = " ".join(tables["_skipped"])
+    assert "13, 46, 80, 113" in skipped
+    assert np.diff([13, 46, 80, 113]).tolist() == [33, 34, 33]

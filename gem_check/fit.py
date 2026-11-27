@@ -1,7 +1,8 @@
 """Fit the resonance dips in averaged sweeps and say plainly what the fit supports.
 
 The result always has a "status":
-  "ok"       two dips fitted; one field component is reported with its axis assumption
+  "ok"       two dips fitted; a field projection along an assumed NV axis is reported
+             (single crystal diamonds only) with its assumptions
   "limited"  something was fitted but a field value is not supported (reasons given)
   "refused"  nothing defensible can be reported (reasons given)
 A fit produces parameters. Turning them into a field is a separate step with
@@ -30,8 +31,17 @@ def _model1(f, b0, b1, a1, c1, w):
     return (b0 + b1 * (f - fm)) * (1 - a1 * half**2 / ((f - c1)**2 + half**2))
 
 
-def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0):
-    """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN"."""
+SINGLE_CRYSTAL = "single_crystal"
+
+
+def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0,
+               diamond_form="UNKNOWN"):
+    """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN".
+
+    diamond_form: a field projection is only reported for "single_crystal". In a
+    powder of randomly oriented micro or nanodiamonds there is no single NV axis,
+    so only the splitting is reported.
+    """
     reasons, warnings = [], []
     data = np.asarray(sweeps, dtype=float)
     if data.ndim != 2 or data.shape[0] < MIN_SWEEPS:
@@ -139,6 +149,11 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spli
             f"splitting {split:.3f} MHz is within twice the combined uncertainty of the no magnet splitting "
             f"{z:.3f} MHz: no field can be told apart from zero"])
         return out
+    if diamond_form != SINGLE_CRYSTAL:
+        out.update(status="limited", reasons=[
+            f"diamond_form is {diamond_form}: a field projection along one NV axis is only defined for a "
+            "single crystal diamond. In a powder the NV axes point every way, so only the splitting is reported"])
+        return out
     # splitting = sqrt(z**2 + (2 * gamma * B)**2), so B = sqrt(splitting**2 - z**2) / (2 * gamma)
     eff = max(split**2 - z**2, 0.0) ** 0.5
     b = eff / (2 * GAMMA_MHZ_PER_MT)
@@ -147,9 +162,10 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spli
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                assumptions=[
-                   "one field component, along one assumed NV axis class: the dip pair is taken to come from a single axis class, and which one is unknown without the crystal orientation; a lower bound on total field strength",
+                   "field projection along an assumed NV axis (single crystal diamond only): the dip pair is taken to come from one axis class, which is unknown without the crystal orientation; the magnitude only, not its sign; a lower bound on total field strength",
                    "one dip pair; ensembles can show up to four pairs (eight dips)",
                    f"no magnet splitting of {z} MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings",
+                   "the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT) stays in z, so if its projection shares the axis with the applied field, the quadrature subtraction leaves cross terms; the estimate is only safe when the applied field is much larger than the ambient one",
                    "uncertainty is statistical only; no calibration error included",
                    "temperature moves both dips together (about -74 kHz per K) and is not removed",
                ])

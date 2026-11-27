@@ -20,8 +20,8 @@ bs = np.round(np.arange(4.6, 5.31, 0.05), 3)
 rows = []
 for b in bs:
     sweeps, _ = simulate_sweeps(decoded, b_parallel_mt=float(b), seed=0)
-    ra = fit_sweeps(sweeps, assumed, zero_field_splitting_mhz=6.0)
-    rd = fit_sweeps(sweeps, decoded, zero_field_splitting_mhz=6.0)
+    ra = fit_sweeps(sweeps, assumed, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
+    rd = fit_sweeps(sweeps, decoded, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")
     if ra["status"] == "refused" or rd["status"] == "refused":
         continue
     rows.append((b, *ra["b_parallel_mt"], *rd["b_parallel_mt"]))

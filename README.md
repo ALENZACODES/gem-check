@@ -36,7 +36,7 @@ One command reproduces every number below and prints PASS or FAIL for each: `pyt
 
 | Finding | Where it is checked |
 |---|---|
-| The firmware's sweep code (`adf4350.cpp`) reads only `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps, which reaches fields along the NV axis up to only about 0.56 mT. The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
+| The firmware's sweep code (`adf4350.cpp`) reads only `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps, which reaches fields along the NV axis up to only about 0.56 mT (about 0.43 mT if the no magnet splitting is 20 MHz). The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
 | In `sweepArr4`, step 99 encodes 3002 MHz (3010 expected) and step 104 repeats 3026 MHz (3030 expected). | `tests/test_gem_check.py` |
 | On SIMULATED sweeps, using the commented axis instead of the decoded one moves the field estimate by up to about 0.05 mT near those steps, many times the error the fit reports. | `examples/axis_check.py`, `examples/axis_check.png` |
 | In the real published sweeps, the four dips line up with the dips in the published light off plot. | `tests/test_real_published.py` |
@@ -65,11 +65,11 @@ With the decoded axis a small bias (about 0.005 mT) remains above 5.1 mT. I have
 
 It refuses or limits the result when there are fewer than 5 sweeps, the frequency axis is `UNKNOWN`, the deepest dip is under 5 times the noise of the mean, a dip sits at the edge of the sweep, the fit hits a parameter bound, or the two dips are closer than one linewidth.
 
-When it reports a field, it is one field component, with its axis assumption stated: the dip pair is taken to come from one NV axis class, and which one is unknown without the crystal orientation. It comes from the dip splitting after removing, in quadrature, the splitting measured with no magnet. Without that no magnet splitting it reports no field, and it reports none when the splitting is within twice its uncertainty of that floor. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The no magnet splitting only carries over to runs at the same light and microwave settings. The output lists these assumptions with every result. [docs/PHYSICS-ASSUMPTIONS.md](docs/PHYSICS-ASSUMPTIONS.md) sets out what is modelled, excluded or refused. The model is a low field approximation, splitting = sqrt(z² + (2γB)²), where z is the no magnet splitting and γ is about 28 MHz per mT, so B = sqrt(splitting² − z²) / 2γ; the uncertainty of z, if given (`--zero-field-split-err`), widens both the error and the refusal floor.
+When it reports a field, it is the magnitude of the field projection along an assumed NV axis, and only for a capture whose `diamond_form` is `single_crystal`; for powders or an unknown form it reports the splitting only. The dip pair is taken to come from one NV axis class, and which one is unknown without the crystal orientation. It comes from the dip splitting after removing, in quadrature, the splitting measured with no magnet. Without that no magnet splitting it reports no field, and it reports none when the splitting is within twice its uncertainty of that floor. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The no magnet splitting only carries over to runs at the same light and microwave settings, and the no magnet run is not zero field: the ambient field stays in it, so the quadrature subtraction is only safe when the applied field is much larger. Coil series are fitted as a whole instead (`gem_check/coil.py`: zero field splitting, ambient offset and coil slope together, above a minimum field). The output lists these assumptions with every result. [docs/PHYSICS-ASSUMPTIONS.md](docs/PHYSICS-ASSUMPTIONS.md) sets out what is modelled, excluded or refused. The model is a low field approximation, splitting = sqrt(z² + (2γB)²), where z is the no magnet splitting and γ is about 28 MHz per mT, so B = sqrt(splitting² − z²) / 2γ; the uncertainty of z, if given (`--zero-field-split-err`), widens both the error and the refusal floor.
 
 ## Use
 
-The test suite has 26 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
+The test suite has 30 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
 
 
 ```
@@ -78,7 +78,7 @@ python -m pytest -q
 python -m gem_check decode path/to/sweep_array.h
 python -m gem_check parse serial.log path/to/sweep_array.h capture.json --table sweepArr --field board_revision=V2
 python -m gem_check check data/real/qv-46609ac-pcb-notebook.json --light-off-steps 19,53,86,116
-python -m gem_check fit capture.json --zero-field-split 6
+python -m gem_check fit capture.json --zero-field-split 6 --diamond-form single_crystal
 python -m gem_check simulate SIMULATED.json --b-mt 1.0
 ```
 

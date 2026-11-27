@@ -16,14 +16,15 @@ Published work behind Gem Check's checks and plans. Preprints are marked.
 - Doherty et al., New Journal of Physics 16, 063067 (2014). https://doi.org/10.1088/1367-2630/16/6/063067 (arXiv:1402.4789) NV orientation in the lattice; why the axis is an assumption.
 - Barry et al., Reviews of Modern Physics 92, 015004 (2020). https://doi.org/10.1103/RevModPhys.92.015004 Ensemble NV magnetometers and what limits them.
 - Lönard et al., arXiv:2504.20750 (2025, preprint). https://arxiv.org/abs/2504.20750 Accuracy, not only precision, of fields computed from resonance frequencies.
-- Childress et al., PRX Quantum 6, 040364 (2025). https://doi.org/10.1103/zcdm-5qq3 Accurate ensemble vector magnetometry without a bias field.
+- Childress, Halde, Johnson et al., PRX Quantum 6, 040364 (2025). https://doi.org/10.1103/zcdm-5qq3 Bias field free operation of NV ensembles for accurate vector magnetometry.
 
 - Zikmund et al., IEEE Transactions on Instrumentation and Measurement 64, 1242 (2015). https://doi.org/10.1109/TIM.2015.2395531 (arXiv:1909.09477) A method for calibrating a magnetometer against reference fields.
 
 ## Low cost and teaching builds
-- Williams et al., American Journal of Physics 94, 489 (2026). https://doi.org/10.1119/5.0295777 (preprint arXiv:2512.03106, https://arxiv.org/abs/2512.03106). LED based diamond magnetometer for teaching labs.
+- Williams et al., American Journal of Physics 94(6), 489 to 493 (2026). https://doi.org/10.1119/5.0295777 (preprint arXiv:2512.03106, https://arxiv.org/abs/2512.03106). LED based diamond magnetometer for teaching labs.
 - Zhang et al., American Journal of Physics 86, 225 (2018). https://doi.org/10.1119/1.5023389
-- Stegemann et al., European Journal of Physics 44, 035402 (2023). https://doi.org/10.1088/1361-6404/acbe7c
+- Stegemann et al., European Journal of Physics 44, 035402 (2023). https://doi.org/10.1088/1361-6404/acbe7c Low cost build; measured a no magnet splitting of about 20 MHz in a microdiamond.
+- Zheng et al., Physical Review Applied 11, 064068 (2019). https://doi.org/10.1103/PhysRevApplied.11.064068 Zero field magnetometry with NV ensembles.
 - Haverkamp et al., EPJ Quantum Technology 12, 27 (2025). https://doi.org/10.1140/epjqt/s40507-025-00326-5
 
 ## Signal processing

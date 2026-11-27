@@ -4,7 +4,7 @@ How Gem Check would be tested on real hardware, what counts as passing, and what
 
 ## 1. Own builds and control runs
 
-Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table, and records its LED and microwave settings, which stay fixed across a session and its control runs (line width, contrast and the no magnet splitting all change with power). The default table (`sweepArr`, 2854 to 2885.75 MHz, the only table the firmware's sweep code reads) only covers fields along the NV axis up to about 0.56 mT, so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
+Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table, and records its LED and microwave settings, which stay fixed across a session and its control runs (line width, contrast and the no magnet splitting all change with power). The default table (`sweepArr`, 2854 to 2885.75 MHz, the only table the firmware's sweep code reads) only covers fields along the NV axis up to about 0.56 mT (about 0.43 mT if the no magnet splitting is 20 MHz, as Stegemann et al. 2023 saw in microdiamonds), so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
 
 Minimum result if only one sensor works: one device with recorded axis, control runs and coil results or documented failures. Everything else in this plan builds on that. If no sensor works, the result is the tested software, the published build attempts and a plain statement that physical validation is unfinished.
 
@@ -21,13 +21,22 @@ If a build fails these, the records are still published with the failure, and th
 
 Coil runs use a sweep table that covers the coil's field at every current. A coil driven at several currents (proposal: 5 currents plus zero, each repeated 3 times), with the coil field computed from its geometry and checked once with a reference meter.
 
-The angle between the coil field and the NV axes is not known, so the fit cannot be expected to equal the coil field. Pass, per device:
+The angle between the coil field and the NV axes is not known, so the fit cannot be expected to equal the coil field. The ambient field is also still there with the coil off, so the zero current run is not zero field.
 
-- the fitted field component (along the assumed NV axis class) is linear in coil current within its stated uncertainty (one unknown slope per device);
-- every fitted value is at or below the total field from the reference meter, within the combined uncertainty of both (fit, meter, ambient field and coil geometry), since a projection cannot exceed the total. The physicist sets the exact threshold before any coil run;
-A refusal is not a pass. If the fit refuses at most currents, the coil test for that device is recorded as inconclusive and published with the reasons; it does not count as validation.
+How a series is analysed (`gem_check/coil.py`): all currents of one series are fitted together with splitting = sqrt(z0² + (2γ(b0 + kI))²), where z0 is the zero field splitting, b0 the ambient field's projection on the assumed axis and k the coil's projection per mA. Runs below a minimum field are left out, because near zero field strain and electric fields make the response nonlinear. The fit refuses without that minimum.
 
-A device that gives confident values breaking either rule fails, and that result is published.
+Conditions fixed before any coil run, with the physicist, and published first:
+
+- a single crystal diamond (no projection is defined for a powder);
+- the baseline: zero current runs at the same position, light and microwave settings, interleaved with the coil runs;
+- the coil geometry, its field per mA at the diamond from geometry, and that value checked with a three axis reference meter, with the meter's stated accuracy and the probe's position;
+- currents of both signs where the supply allows, each repeated;
+- the minimum field, and the combined uncertainty (fit, meter, coil geometry, ambient field and position) with its coverage factor;
+- the pass rule: the fitted k agrees with the coil's projection per mA within that combined uncertainty for a projection angle the reviewer accepts as consistent, and the model fits (reduced chi2 below an agreed value).
+
+A refusal is not a pass. If the fit refuses at most currents, the coil test for that device is recorded as inconclusive and published with the reasons; it does not count as validation. A failed predeclared check is a valid result and is published as a failure.
+
+A device that gives confident values breaking these conditions fails, and that result is published. A pass holds only over the tested range and for that device; it is not a calibration.
 
 The gaussmeter comparison offered in Uncut Gem issue #2 would be an extra check if that offer still stands. It is not assumed.
 
@@ -47,7 +56,7 @@ Pass: it beats the plain rule on held out sessions, measured as the share of dip
 
 - How the field comes out of the splitting: splitting = sqrt(z² + (2γB)²), with z the splitting in the no magnet run and γ about 28 MHz per mT, so B = sqrt(splitting² − z²) / 2γ (`gem_check/fit.py`). The uncertainty of z is carried into the error and the refusal floor.
 - A "no magnet" run still sits in the ambient field (the Earth's field is about 0.05 mT), so z holds strain and ambient field together. Coil runs measure the change from the zero current run at the same position, not an absolute field.
-- The coil bound is one sided: a fit that reads too low still passes "not above the reference total". The linearity check across currents only partly catches that. These runs are a limited check of the fit, not a calibration.
+- Subtracting the no magnet splitting in quadrature is only safe when the applied field is much larger than the ambient one; the coil series fit above estimates the ambient projection instead. These runs are a limited check of the fit, not a calibration.
 - "Total" from the reference meter assumes it reads all three axes; the meter quote must say so.
 - Any new sweep table added for coil runs is decoded and checked the same way as the published ones before use, since two published tables already decode badly.
 

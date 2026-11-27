@@ -19,6 +19,6 @@ assumed = [2614 + 4 * i for i in range(128)]
 print("SIMULATED DATA. b_true_mT | assumed axis: b +/- err | decoded axis: b +/- err")
 for b in (4.8, 5.0, 5.1):
     sweeps, _ = simulate_sweeps(decoded, b_parallel_mt=b, seed=0)
-    a = fit_sweeps(sweeps, assumed, zero_field_splitting_mhz=6.0)["b_parallel_mt"]
-    d = fit_sweeps(sweeps, decoded, zero_field_splitting_mhz=6.0)["b_parallel_mt"]
+    a = fit_sweeps(sweeps, assumed, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")["b_parallel_mt"]
+    d = fit_sweeps(sweeps, decoded, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")["b_parallel_mt"]
     print(f"{b:9.2f} | {a[0]:.4f} +/- {a[1]:.4f} | {d[0]:.4f} +/- {d[1]:.4f}")
