@@ -32,7 +32,10 @@ Conditions fixed before any coil run, with the physicist, and published first:
 - the coil geometry, its field per mA at the diamond from geometry, and that value checked with a three axis reference meter, with the meter's stated accuracy and the probe's position;
 - currents of both signs where the supply allows, each repeated, and which currents are held out: those runs are not used in the fit, and the fitted model must predict them (`held_out_currents` in `gem_check/coil.py`);
 - the minimum field, and the combined uncertainty (fit, meter, coil geometry, ambient field and position) with its coverage factor;
+- the field error limit: the largest allowed difference between each held out run's fitted projection and its predicted value, in mT, at least the combined uncertainty and never smaller than one table step. On `sweepArr4` one 4 MHz step is about 0.14 mT along the axis (4 / 28.025), and each dip spans only one or two points, so a limit tighter than that cannot be met by this table;
 - the pass rule: the fitted k agrees with the coil's projection per mA within that combined uncertainty for a projection angle the reviewer accepts as consistent, the model fits (reduced chi2 below an agreed value), and every held out run agrees with the prediction within the preset limit. The reference meter values are used only for this comparison, never to fit the coil slope, so the check is not circular.
+
+Every coil result is reported with its outcome kept separate (`outcome` in the fit output): estimate, missing input, acquisition failure, invalid fit or inconclusive. Fit precision is reported apart from frequency axis, calibration and model error (`error_budget`), which are listed as not included.
 
 A refusal is not a pass. If the fit refuses at most currents, the coil test for that device is recorded as inconclusive and published with the reasons; it does not count as validation. A failed predeclared check is a valid result and is published as a failure.
 
@@ -77,3 +80,15 @@ The reviewer can block a change to the fit or refusal rules until an objection i
 - Coil reference results for every device that passed section 1, published with failures.
 - Dataset 1.0 with a DOI.
 - Everything in the report rebuilt from the repository with one script.
+
+## 6. What can be published with one sensor and no outside captures
+
+If only my own sensor works and no builder contributes a capture, the year still publishes, all under the same licences:
+
+- every raw capture from that sensor, with its table, settings, temperature and light off, microwave off and no magnet runs;
+- the predeclared coil conditions, the held out coil comparison and its result, pass or fail;
+- the artefact rule's score on my held out sessions;
+- the record format at its last draft, the refusal rules and the physicist's review notes;
+- a worked example for each outcome, like docs/WORKED-EXAMPLE.md.
+
+That is a one device result. It says nothing about other builds, and it is labelled that way.

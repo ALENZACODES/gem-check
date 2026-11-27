@@ -8,7 +8,7 @@ Each NV axis class gives two dips near the zero field splitting D (about 2870 MH
 
 splitting = sqrt(z² + (2γB)²), so B = sqrt(splitting² − z²) / 2γ, with γ = 28.025 MHz per mT,
 
-where z is the splitting measured with no magnet. This is a low field approximation of the NV ground state Hamiltonian (Doherty et al. 2013) with all zero field effects folded into one number, z. In real ensembles the zero field shape comes from a spread of local electric fields and strain (Mittiga et al. 2018; Dolde et al. 2011), so z is a measured, setting specific number, not a physical constant. It also absorbs the temperature at the time it was measured, and in a joint fit it can trade off against the other parameters.
+where z is the splitting measured with no magnet. This is a low field approximation of the NV ground state Hamiltonian (Doherty et al. 2013) with all zero field effects folded into one number, z. In real ensembles the zero field shape comes from a spread of local electric fields and strain (Mittiga et al. 2018; Dolde et al. 2011), so z is a measured, setting specific number, not a physical constant. It also absorbs the temperature at the time it was measured (D moves about 74 kHz per kelvin, so a drift of about 3.4 K moves a dip one 0.25 MHz step), and in a joint fit it can trade off against the other parameters.
 
 Two limits follow. First, the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT, more near steel or electronics) is still in it, so z includes the ambient projection. Subtracting z in quadrature assumes the applied and ambient projections add in quadrature, which they do not; the cross term 2·B_applied·B_ambient is dropped. The estimate is only safe when the applied field is much larger than the ambient one. Second, the model holds only for a field mostly along one axis, well below the level where transverse fields bend the dips, and only for a single crystal diamond (see below).
 
@@ -54,5 +54,11 @@ What remains (`tests/test_real_published.py::test_four_dips_open_question`):
 
 - Each dip is one or two steps wide. On `sweepArr` (0.25 MHz steps) that is at most 0.5 MHz, narrower than the about 2 MHz nitrogen 14 hyperfine spacing inside an NV line. On `sweepArr4` (4 MHz steps) it would be 4 to 8 MHz, a plausible linewidth. So width points to an artefact only if the device ran `sweepArr`, which is not recorded.
 - The plot with the same dips is titled "led OFF no magnet", but its code says "led ON". Neither the light state nor the magnet is known.
+
+- If the light really was off, there can be no ODMR signal, because the method needs the light to pump and read the spin. Any dips would then be electronic.
+- If the dips are an NV quartet with the field along one axis, the outer splitting implies about 0.44 mT on `sweepArr` or about 7 mT on `sweepArr4` (low field formula, rough at 7 mT), about 9 or 140 times Earth's field. Either is hard to square with "no magnet".
+- The inner pair of such a quartet holds three axis classes, so it would usually be deeper than the outer pair. Here the outer dips are 28.2 and 24.2 mV deep and the inner ones 20.9 and 35.5 mV, which fits neither pattern cleanly. This is a weak test, because contrast per axis depends on light and microwave polarisation.
+
+A step by step version, with every number reproduced by a script, is in [WORKED-EXAMPLE.md](WORKED-EXAMPLE.md).
 
 Status: open. Gem Check flags these dips because there is no light off run from the device, not because of their spacing. A light off and a microwave off run on a built sensor would settle it.

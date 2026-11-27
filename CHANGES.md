@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.8
+
+- Fit results carry an `outcome` that keeps reasons apart: estimate, missing_input, acquisition_failure, invalid_fit, inconclusive. Estimates carry an `error_budget`: fit precision and the sweep step in mT, with frequency axis, calibration and model error listed as not included.
+- New docs/WORKED-EXAMPLE.md, written by examples/worked_example.py: one real published capture, its candidate axes, what each would imply, and why Gem Check refuses. A test checks the page matches its script.
+- Physics notes on the four dips: a light off run cannot show ODMR; as an NV quartet the dips would imply about 0.44 mT or about 7 mT, both odd for "no magnet"; the inner and outer depths fit no clean pattern (weak test). Temperature: about 3.4 K moves a dip one 0.25 MHz step.
+- Validation plan: field error limit defined, never tighter than one table step (about 0.14 mT on sweepArr4); outcomes and error budget reported separately; what is published with one sensor and no outside captures.
+- All arXiv identifiers in REFERENCES.md checked against their titles on the arXiv API.
+
 ## 0.3.7
 
 - Withdrawn: the 0.3.6 argument that four evenly spaced dips cannot be an NV spectrum. A single crystal with the field along one NV axis gives an evenly spaced quartet (D ± γB, D ± γB/3). The four published dips are an open question again; the remaining evidence is their width (1 or 2 steps) and the "led OFF" title against "led ON" code. See docs/PHYSICS-ASSUMPTIONS.md.

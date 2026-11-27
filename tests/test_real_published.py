@@ -75,3 +75,16 @@ def test_four_dips_open_question():
     widths = [x["width_steps"] for x in feats]
     assert max(widths) <= 2
     assert max(widths) * 0.25 < 2.0 and min(widths) * 4.0 >= 4.0
+
+
+def test_worked_example_page_is_reproduced_by_its_script():
+    import os
+    import subprocess
+    import sys
+    page = ROOT / "docs/WORKED-EXAMPLE.md"
+    before = page.read_text()
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    subprocess.run([sys.executable, str(ROOT / "examples/worked_example.py")], check=True, env=env,
+                   capture_output=True)
+    assert page.read_text() == before
+    assert "outcome: `missing_input`" in before and "about 0.44 mT" in before and "about 7.07 mT" in before

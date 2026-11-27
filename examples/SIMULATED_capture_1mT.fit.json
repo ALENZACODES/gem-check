@@ -28,6 +28,13 @@
   0.99694,
   0.00256
  ],
+ "error_budget": {
+  "fit_precision_mt": 0.00256,
+  "sweep_step_mt": 0.1427,
+  "frequency_axis": "not included: taken from the recorded table; a wrong table changes the result entirely",
+  "calibration": "not included: needs a calibrated reference field",
+  "model": "not included: low field approximation; transverse field, strain spread and temperature drift are not modelled"
+ },
  "assumptions": [
   "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
   "one dip pair; ensembles can show up to four pairs (eight dips)",
@@ -37,5 +44,6 @@
   "uncertainty is fit precision only: not sensitivity and not absolute accuracy; no calibration error included",
   "temperature moves both dips together (about -74 kHz per K) and is not removed"
  ],
+ "outcome": "estimate",
  "capture_simulated": true
 }

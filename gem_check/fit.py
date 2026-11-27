@@ -34,8 +34,41 @@ def _model1(f, b0, b1, a1, c1, w):
 SINGLE_CRYSTAL = "single_crystal"
 
 
+# Each result also gets an "outcome", so different reasons for not reporting a field are kept apart:
+#   estimate             a field projection is reported, with its error budget
+#   missing_input        the capture lacks something the fit needs (axis, no magnet run, diamond form, sweeps)
+#   acquisition_failure  the sweep itself is not good enough (noise, a dip at the edge)
+#   invalid_fit          the dip model does not describe the sweep
+#   inconclusive         the fit worked but cannot tell a field from zero or from the preset minimum
+OUTCOMES = {
+    "missing_input": ("complete sweeps", "frequency axis is UNKNOWN", "no splitting measured with no magnet", "diamond_form is"),
+    "acquisition_failure": ("times the noise of the mean", "sits at the sweep edge"),
+    "invalid_fit": ("did not converge", "parameter bound", "dips overlap"),
+    "inconclusive": ("only one dip resolved", "within twice the combined uncertainty", "below the minimum field"),
+}
+
+
+def outcome_of(result):
+    if result["status"] == "ok":
+        return "estimate"
+    text = " ".join(result.get("reasons", []))
+    for name, keys in OUTCOMES.items():
+        if any(k in text for k in keys):
+            return name
+    return "unclassified"
+
+
 def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0,
                diamond_form="UNKNOWN", min_field_mt=None):
+    """See _fit_sweeps. Adds "outcome" (see OUTCOMES) to every result."""
+    res = _fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz, zero_field_splitting_err_mhz,
+                      diamond_form, min_field_mt)
+    res["outcome"] = outcome_of(res)
+    return res
+
+
+def _fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0,
+                diamond_form="UNKNOWN", min_field_mt=None):
     """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN".
 
     diamond_form: a field projection is only reported for "single_crystal". In a
@@ -174,6 +207,13 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spli
                   "not safe" if min_field_mt is None else f"above the preset minimum field of {min_field_mt} mT")
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
+               error_budget={
+                   "fit_precision_mt": round(b_err, 5),
+                   "sweep_step_mt": round(step / GAMMA_MHZ_PER_MT, 4),
+                   "frequency_axis": "not included: taken from the recorded table; a wrong table changes the result entirely",
+                   "calibration": "not included: needs a calibrated reference field",
+                   "model": "not included: low field approximation; transverse field, strain spread and temperature drift are not modelled",
+               },
                assumptions=[
                    "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
                    "one dip pair; ensembles can show up to four pairs (eight dips)",

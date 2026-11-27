@@ -235,3 +235,22 @@ def test_coil_held_out_z_scores_are_calibrated():
         cur, split, err = _coil_data(seed=100 + sd)
         zs += fit_coil_series(cur, split, err, min_field_mt=0.2, held_out_currents=[-75, 50])["held_out"]["z_scores"]
     assert 0.75 < np.std(zs) < 1.25 and abs(np.mean(zs)) < 0.3
+
+
+def test_every_result_has_a_separate_outcome_and_estimates_carry_an_error_budget():
+    good, _ = simulate_sweeps(F4, b_parallel_mt=2.0, strain_e_mhz=3.0, seed=1)
+    noisy, _ = simulate_sweeps(F4, b_parallel_mt=2.0, noise_mv=400.0, n_sweeps=6, seed=1)
+    cases = {
+        "missing_input": [fit_sweeps(good[:3], F4), fit_sweeps(good, record.UNKNOWN), fit_sweeps(good, F4),
+                          fit_sweeps(good, F4, zero_field_splitting_mhz=6.0)],
+        "acquisition_failure": [fit_sweeps(noisy, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")],
+        "inconclusive": [fit_sweeps(good, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal", min_field_mt=5.0)],
+        "estimate": [fit_sweeps(good, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal")],
+    }
+    for outcome, results in cases.items():
+        assert [r["outcome"] for r in results] == [outcome] * len(results), outcome
+    est = cases["estimate"][0]
+    budget = est["error_budget"]
+    assert budget["fit_precision_mt"] == est["b_parallel_mt"][1]
+    assert abs(budget["sweep_step_mt"] - 4.0 / 28.025) < 1e-3
+    assert all("not included" in budget[k] for k in ("frequency_axis", "calibration", "model"))
