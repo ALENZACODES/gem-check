@@ -93,7 +93,7 @@ python -m gem_check simulate SIMULATED.json --b-mt 1.0
 
 ## Plan
 
-[VALIDATION-PLAN.md](VALIDATION-PLAN.md) sets out the control runs, coil reference runs, pass criteria, a bounded dip versus artefact model and the scope of the physicist review.
+[docs/REFERENCES.md](docs/REFERENCES.md) lists the published physics behind the fit and refusal rules. [VALIDATION-PLAN.md](VALIDATION-PLAN.md) sets out the control runs, coil reference runs, pass criteria, a bounded dip versus artefact model and the scope of the physicist review.
 
 ## Contributing
 

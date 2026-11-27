@@ -3,6 +3,7 @@ name = "gem-check"
 version = "0.3.4"
 description = "Capture records and resonance fits for Uncut Gem diamond sensor sweeps"
 license = {text = "AGPL-3.0-or-later"}
+authors = [{name = "John Khan"}]
 requires-python = ">=3.9"
 dependencies = ["numpy", "scipy"]
 
