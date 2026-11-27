@@ -1,5 +1,7 @@
 # Gem Check
 
+[![tests](https://github.com/ALENZACODES/gem-check/actions/workflows/tests.yml/badge.svg)](https://github.com/ALENZACODES/gem-check/actions/workflows/tests.yml)
+
 Early prototype. Tools for saving and checking sweeps from [Uncut Gem](https://github.com/QuantumVillage/UncutGem), Quantum Village's open source NV diamond magnetometer. Not affiliated with or endorsed by Quantum Village.
 
 I do not own an Uncut Gem yet. The real data here was captured and published by Quantum Village in their own notebooks. Every field value this repository fits comes from SIMULATED sweeps.
@@ -61,6 +63,9 @@ It refuses or limits the result when there are fewer than 5 sweeps, the frequenc
 When it reports a field, it is the projection along one NV axis class, from the dip splitting after removing a zero field splitting you supply. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The output lists these assumptions with every result.
 
 ## Use
+
+The test suite has 17 tests (`python -m pytest -q`); GitHub Actions runs them on every push.
+
 
 ```
 pip install numpy scipy pytest

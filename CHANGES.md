@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.2
+
+- VALIDATION-PLAN.md: sweep table per capture and its field range, a one device minimum result, a coil pass rule that allows for the unknown NV axis angle (linear in current and never above the reference total), held out split by session, and the model's failure outcome.
+- README: CI badge and the test count.
+
 ## 0.2.1
 
 - Added VALIDATION-PLAN.md: control runs, coil reference runs with pass criteria, a bounded dip versus artefact model, and a four session physicist review.

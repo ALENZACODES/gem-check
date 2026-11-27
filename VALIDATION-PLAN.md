@@ -4,7 +4,9 @@ How Gem Check would be tested on real hardware, what counts as passing, and what
 
 ## 1. Own builds and control runs
 
-Two sensors, built from the published V2 design. For each, with the firmware commit and sweep table recorded:
+Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table. The default table (`sweepArr`, 2854 to 2885.75 MHz) only covers fields along the NV axis up to roughly 0.5 mT, so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
+
+Minimum result if only one sensor works: one device with recorded axis, control runs and coil results or documented failures. Everything else in this plan builds on that.
 
 | Run | Purpose | Pass |
 |---|---|---|
@@ -19,7 +21,13 @@ If a build fails these, the records are still published with the failure, and th
 
 A coil driven at several currents (proposal: 5 currents plus zero, each repeated 3 times), with the coil field computed from its geometry and checked once with a reference meter.
 
-Pass, per device: the fitted field along the NV axis rises in a straight line with coil current, and each value agrees with the coil prediction times an unknown fixed projection factor within its stated uncertainty, or the fit refuses with a reason. A device that gives confident wrong values fails.
+The angle between the coil field and the NV axes is not known, so the fit cannot be expected to equal the coil field. Pass, per device:
+
+- the fitted field along the NV axis is linear in coil current within its stated uncertainty (one unknown slope per device);
+- every fitted value is at or below the total field from the reference meter, within uncertainty, since a projection cannot exceed the total;
+- or the fit refuses with a reason.
+
+A device that gives confident values breaking either rule fails, and that result is published.
 
 The gaussmeter comparison offered in Uncut Gem issue #2 would be an extra check if that offer still stands. It is not assumed.
 
@@ -29,11 +37,13 @@ The plain rule already in Gem Check: a dip that also appears in a light off run 
 
 The model: a small classifier on per dip features (width, depth, whether it moves with the magnet, whether it is present with the light off), trained on simulated sweeps and on control runs from my own builds, tested on held out runs.
 
-Pass: it beats the plain rule on held out runs, or the report says it does not. A test across devices waits until at least six devices have shared runs.
+Held out runs are split by session (and by device once there are several), never by individual sweep, so the model cannot learn one session's noise. It runs on a computer; running it on the ESP32 is a stretch goal only if it beats the rule.
+
+Pass: it beats the plain rule on held out sessions. If it does not, that result is published. A test across devices waits until at least six devices have shared runs.
 
 ## 4. Physicist review
 
-A paid review in four sessions, each with a written note published in the repository:
+A paid review in four sessions, each with a written note published in the repository. No reviewer has been approached yet; the rate needs a quote.
 
 1. The fit model: dip shape, one versus several dip pairs, up to eight dips in an ensemble, strain near zero field.
 2. Refusal rules: when a field value must not be reported.
