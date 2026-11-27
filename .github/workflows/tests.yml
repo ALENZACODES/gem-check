@@ -10,6 +10,7 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy scipy pytest
       - run: python -m pytest -q
+      - run: python scripts/reproduce_claims.py
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

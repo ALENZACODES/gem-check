@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.1
+
+- `scripts/reproduce_claims.py`: one command that reproduces every number in the README and prints PASS or FAIL for each; CI runs it. Last output in `examples/claims_output.txt`.
+- Tests now decode the full published `sweep_array.h` (commit fdc0fcb, unchanged copy), not only an excerpt, so the `sweepArr2` and `sweepArr1` refusals are checked on the real file.
+- Validation plan: no sensor fallback, physicist fallback (refuse only), coil rule within combined uncertainty, labels for the dip versus artefact model, overlapping dip pairs in an ensemble.
+
 ## 0.3.0
 
 - Browser page (docs/, GitHub Pages): the axis free checks on Quantum Village's published sweeps or a pasted serial log, with no upload. `docs/check.test.js` checks it agrees with the Python results; CI runs it.

@@ -124,3 +124,23 @@ def test_splitting_close_to_the_no_magnet_floor_is_not_a_field():
     split = fit_sweeps(sweeps, F4)["splitting_mhz"][0]
     res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split - 0.01)
     assert res["status"] == "limited" and "apart from zero" in res["reasons"][0]
+
+
+def test_full_published_table_file():
+    """The whole published sweep_array.h, not an excerpt."""
+    full = Path(__file__).parent / "fixtures" / "sweep_array_fdc0fcb.h"
+    t = firmware.decode_tables(full.read_text())
+    assert t["sweepArr"][0] == 2854 and t["sweepArr"][-1] == 2885.75
+    skipped = {s.split(":")[0]: s for s in t["_skipped"]}
+    assert "[13, 46, 80, 113]" in skipped["sweepArr2"]
+    assert "[12, 46, 79, 113]" in skipped["sweepArr1"]
+    assert "sweepArr2" not in t and "sweepArr1" not in t
+
+
+def test_reproduce_claims_script_passes():
+    import subprocess
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run([sys.executable, str(root / "scripts" / "reproduce_claims.py")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+    assert "8 of 8 claims reproduced" in r.stdout

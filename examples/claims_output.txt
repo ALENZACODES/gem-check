@@ -1,0 +1,18 @@
+PASS  Default table sweepArr runs 2854 to 2885.75 MHz in 0.25 MHz steps
+      measured: 128 steps, 2854.0 to 2885.75 MHz, step sizes [0.25]
+PASS  sweepArr4 matches 2614 + 4i MHz except step 99 (3002, not 3010) and step 104 (3026, not 3030)
+      measured: steps differing from the comment: {99: 3002.0, 104: 3026.0}
+PASS  sweepArr2 and sweepArr1 decode with drops at four steps each, so they are not used as an axis
+      measured: sweepArr2: sweepArr2: decoded frequency goes down at 4 steps [13, 46, 80, 113]; this decode does not describe the table, so it is not used as an axis | sweepArr1: sweepArr1: decoded frequency goes down at 4 steps [12, 46, 79, 113]; this decode does not describe the table, so it is not used as an axis
+PASS  SIMULATED: the commented axis shifts the field estimate by up to about 0.05 mT near those steps
+      measured: largest error 0.0488 mT at a true 5.05 mT (simulated, 4.6 to 5.3 mT)
+PASS  40 real published sweeps (25 + 15): field fit refused on both, no axis saved
+      measured: 25 + 15 sweeps; refused: frequency axis is UNKNOWN: record which sweep table the firmware used
+PASS  In the 25, four dips sit within two steps of the dips in the plot titled 'led OFF no magnet'
+      measured: dips at [19, 52, 86, 118]; plot dips [19, 53, 86, 116] (read from the image)
+PASS  The 15 drift about 212 mV against about 8 mV read noise
+      measured: level range 212.2 mV, read noise 8.39 mV
+PASS  SIMULATED: no field is reported without the splitting measured with no magnet
+      measured: limited: no splitting measured with no magnet was given: at low field the dips ...
+
+8 of 8 claims reproduced

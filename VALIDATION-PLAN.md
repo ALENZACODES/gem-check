@@ -6,7 +6,7 @@ How Gem Check would be tested on real hardware, what counts as passing, and what
 
 Two sensors, built from the published V2 design. Every capture names its firmware commit and sweep table. The default table (`sweepArr`, 2854 to 2885.75 MHz) only covers fields along the NV axis up to roughly 0.5 mT, so stronger magnet and coil runs use the 4 MHz table (`sweepArr4`) with its decoded axis, including the two entries that differ from the comment.
 
-Minimum result if only one sensor works: one device with recorded axis, control runs and coil results or documented failures. Everything else in this plan builds on that.
+Minimum result if only one sensor works: one device with recorded axis, control runs and coil results or documented failures. Everything else in this plan builds on that. If no sensor works, the result is the tested software, the published build attempts and a plain statement that physical validation is unfinished.
 
 | Run | Purpose | Pass |
 |---|---|---|
@@ -24,7 +24,7 @@ A coil driven at several currents (proposal: 5 currents plus zero, each repeated
 The angle between the coil field and the NV axes is not known, so the fit cannot be expected to equal the coil field. Pass, per device:
 
 - the fitted field along the NV axis is linear in coil current within its stated uncertainty (one unknown slope per device);
-- every fitted value is at or below the total field from the reference meter, within uncertainty, since a projection cannot exceed the total;
+- every fitted value is at or below the total field from the reference meter, within the combined uncertainty of both (fit, meter, ambient field and coil geometry), since a projection cannot exceed the total. The physicist sets the exact threshold before any coil run;
 - or the fit refuses with a reason.
 
 A device that gives confident values breaking either rule fails, and that result is published.
@@ -35,17 +35,17 @@ The gaussmeter comparison offered in Uncut Gem issue #2 would be an extra check 
 
 The plain rule already in Gem Check: a dip that also appears in a light off run of the same device is treated as an artefact (`gem_check/diagnose.py`).
 
-The model: a small classifier on per dip features (width, depth, whether it moves with the magnet, whether it is present with the light off), trained on simulated sweeps and on control runs from my own builds, tested on held out runs.
+The model: a small classifier on per dip features (width, depth, whether it moves with the magnet, whether it is present with the light off). Labels come from my own control runs: a dip present with the light off or the microwaves off is labelled artefact; a dip that moves as the magnet or coil current changes is labelled NV. It is trained on those runs and on simulated sweeps, and tested on held out sessions. It is built only if the control runs give enough labelled sessions; otherwise the plain rule stays and that is reported.
 
 Held out runs are split by session (and by device once there are several), never by individual sweep, so the model cannot learn one session's noise. It runs on a computer; running it on the ESP32 is a stretch goal only if it beats the rule.
 
-Pass: it beats the plain rule on held out sessions. If it does not, that result is published. A test across devices waits until at least six devices have shared runs.
+Pass: it beats the plain rule on held out sessions, measured as the share of dips labelled correctly. If it does not, that result is published. A test across devices is not planned for this year; it would wait until at least six devices have shared runs.
 
 ## 4. Physicist review
 
-A paid review in four sessions, each with a written note published in the repository. No reviewer has been approached yet; the rate needs a quote.
+A paid review in four sessions, each with a written note published in the repository. No reviewer has been approached yet; the rate needs a quote. If no reviewer is contracted, the fit stays in refuse only mode (no field values published as measurements) and records and control runs continue.
 
-1. The fit model: dip shape, one versus several dip pairs, up to eight dips in an ensemble, strain near zero field.
+1. The fit model: dip shape, one versus several dip pairs, up to eight dips in an ensemble (four NV orientations whose pairs can overlap, so a two dip fit can blend them), strain near zero field.
 2. Refusal rules: when a field value must not be reported.
 3. Uncertainty: what the statistical error leaves out (projection angle, temperature drift of about 74 kHz per K, frequency axis errors) and how to state it.
 4. The coil results and the final write up.

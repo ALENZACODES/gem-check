@@ -32,6 +32,8 @@ That is the point of the project. A saved sweep without its frequency axis and i
 
 ## Findings, each backed by a test
 
+One command reproduces every number below and prints PASS or FAIL for each: `python scripts/reproduce_claims.py` (output from the last run: [`examples/claims_output.txt`](examples/claims_output.txt)). It also runs in CI.
+
 | Finding | Where it is checked |
 |---|---|
 | The firmware compiles `sweepArr`, 2854 to 2885.75 MHz in 0.25 MHz steps. The published notebook plots against 2614 MHz plus 4 MHz per step, which matches `sweepArr4`. | `tests/test_gem_check.py` |
@@ -39,7 +41,7 @@ That is the point of the project. A saved sweep without its frequency axis and i
 | On SIMULATED sweeps, using the commented axis instead of the decoded one moves the field estimate by up to about 0.05 mT near those steps, many times the error the fit reports. | `examples/axis_check.py`, `examples/axis_check.png` |
 | In the real published sweeps, the four dips line up with the dips in the published light off plot. | `tests/test_real_published.py` |
 | The later published sweeps drift far more than their read noise. | `tests/test_real_published.py` |
-| Two tables in the published `sweep_array.h` (`sweepArr2`, `sweepArr1`) decode to frequencies that drop at four steps each, so the decoder refuses to use them as an axis. `sweepArr4` is kept, with steps 99 and 104 listed. | `tests/test_gem_check.py` |
+| Two tables in the published `sweep_array.h` (`sweepArr2`, `sweepArr1`) decode to frequencies that drop at four steps each, so the decoder refuses to use them as an axis. `sweepArr4` is kept, with steps 99 and 104 listed. | `tests/test_gem_check.py` (full published file, commit fdc0fcb) |
 
 ![SIMULATED: effect of the sweepArr4 entries on a fit](examples/axis_check.png)
 
@@ -67,7 +69,7 @@ When it reports a field, it is the projection along one NV axis class, from the 
 
 ## Use
 
-The test suite has 21 Python tests (`python -m pytest -q`) plus a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs both on every push.
+The test suite has 23 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
 
 
 ```
@@ -99,6 +101,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The r
 
 ## Licence
 
-AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h` and the records in `data/real/` come from Quantum Village's AGPL-3.0 repository and are credited to them.
+AGPL-3.0, the same licence as Uncut Gem. `tests/fixtures/sweep_array_excerpt.h`, `tests/fixtures/sweep_array_fdc0fcb.h` (an unchanged copy of the published file) and the records in `data/real/` come from Quantum Village's AGPL-3.0 repository and are credited to them.
 
 John Khan, Toronto, Ontario.
