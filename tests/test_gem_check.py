@@ -92,3 +92,35 @@ def test_dip_outside_window_is_refused():
     sweeps, _ = simulate_sweeps(freqs, b_parallel_mt=0.55, seed=4)  # dips near the edges
     res = fit_sweeps(sweeps, freqs, zero_field_splitting_mhz=6.0)
     assert res["status"] != "ok"
+
+
+def test_odd_steps_are_noted_and_bad_decodes_are_not_used():
+    text = FIXTURE.read_text()
+    tables = firmware.decode_tables(text)
+    assert any("sweepArr4" in n and "[99]" in n and "[104]" in n for n in tables["_notes"])
+    # Build a broken copy of sweepArr4 whose rows are shuffled, so the decode drops many times
+    start = text.index("sweepArr4")
+    head, body = text[:start], text[start:]
+    lines = body.splitlines()
+    rows = [i for i, l in enumerate(lines) if l.strip().startswith("{{")][:128]
+    swapped = list(lines)
+    for a, b in zip(rows[0:40:2], rows[1:40:2]):
+        swapped[a], swapped[b] = lines[b], lines[a]
+    broken = head + "\n".join(swapped).replace("sweepArr4", "sweepArrBroken", 1)
+    t2 = firmware.decode_tables(broken)
+    assert "sweepArrBroken" not in t2
+    assert any(s.startswith("sweepArrBroken") for s in t2["_skipped"])
+
+
+def test_field_needs_the_no_magnet_splitting():
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, seed=5)
+    res = fit_sweeps(sweeps, F4)
+    assert res["status"] == "limited" and "no magnet" in res["reasons"][0]
+    assert "b_parallel_mt" not in res
+
+
+def test_splitting_close_to_the_no_magnet_floor_is_not_a_field():
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, seed=5)
+    split = fit_sweeps(sweeps, F4)["splitting_mhz"][0]
+    res = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=split - 0.01)
+    assert res["status"] == "limited" and "apart from zero" in res["reasons"][0]

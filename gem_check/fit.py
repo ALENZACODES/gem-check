@@ -126,18 +126,26 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None):
         out.update(status="limited", reasons=["dips overlap by more than one linewidth; splitting is not trustworthy"])
         return out
     if zero_field_splitting_mhz is None:
-        warnings.append("no zero field reference given: strain splitting is counted as field")
-        z = 0.0
-    else:
-        z = float(zero_field_splitting_mhz)
+        out.update(status="limited", reasons=[
+            "no splitting measured with no magnet was given: at low field the dips are split by strain "
+            "alone, so counting the whole splitting as field would overstate it. Pass the no magnet "
+            "splitting (CLI: --zero-field-split)"])
+        return out
+    z = float(zero_field_splitting_mhz)
+    if split - z < 2 * split_err:
+        out.update(status="limited", reasons=[
+            f"splitting {split:.3f} MHz is within twice its uncertainty of the no magnet splitting "
+            f"{z:.3f} MHz: no field can be told apart from zero"])
+        return out
     eff = max(split**2 - z**2, 0.0) ** 0.5
     b = eff / (2 * GAMMA_MHZ_PER_MT)
     b_err = (split / eff * split_err / (2 * GAMMA_MHZ_PER_MT)) if eff > 0 else float("nan")
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                assumptions=[
-                   "field projection along one NV axis class, not total field",
-                   "one dip pair; ensembles can show up to four pairs",
+                   "field projection along one NV axis class, a lower bound on total field strength",
+                   "one dip pair; ensembles can show up to four pairs (eight dips)",
+                   f"no magnet splitting of {z} MHz removed in quadrature",
                    "uncertainty is statistical only; no calibration error included",
                    "temperature moves both dips together (about -74 kHz per K) and is not removed",
                ])

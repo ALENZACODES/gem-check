@@ -48,3 +48,8 @@ def test_simulated_resonance_not_matched_to_unrelated_baseline():
     sweeps, _ = simulate_sweeps(freqs, b_parallel_mt=0.2, strain_e_mhz=1.0, fwhm_mhz=1.0, contrast=0.02, seed=1)
     d = diagnose(sweeps, baseline_steps=[0, 127])
     assert d["features"] and not any(f["in_light_off_baseline"] for f in d["features"])
+
+
+def test_browser_copies_match_the_records():
+    for name in ("qv-46609ac-pcb-notebook.json", "qv-676e291-checkpoint-notebook.json"):
+        assert (ROOT / "docs/data" / name).read_bytes() == (ROOT / "data/real" / name).read_bytes()

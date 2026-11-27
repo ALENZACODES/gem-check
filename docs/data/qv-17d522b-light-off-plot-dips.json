@@ -1,0 +1,16 @@
+{
+ "what": "Dip positions read from a published plot image, not measured numbers",
+ "dip_steps": [19, 53, 86, 116],
+ "error_steps_about": 1,
+ "method": "scripts/digitise_light_off_plot.py (lowest line pixel per column; first and last plotted points taken as steps 0 and 127)",
+ "source": {
+  "repository": "https://github.com/QuantumVillage/UncutGem",
+  "path": "jupyter/uncut_measure_clean.ipynb",
+  "commit": "17d522b4e20ca558316c1eb0eefd54fb046a8d09",
+  "commit_date_utc": "2025-12-05T19:41:29Z",
+  "cell_index": 7,
+  "plot_title_in_image": "led OFF no magnet",
+  "caveat": "The cell's code now sets the title 'led ON no magnet', so the saved image and the code disagree. The plotted level (about 1362 mV) has no baseline subtracted. Device, firmware build and sweep table are not stated.",
+  "licence": "AGPL-3.0, Quantum Village"
+ }
+}

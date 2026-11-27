@@ -1,6 +1,6 @@
 [project]
 name = "gem-check"
-version = "0.2.2"
+version = "0.3.0"
 description = "Capture records and resonance fits for Uncut Gem diamond sensor sweeps"
 license = {text = "AGPL-3.0-or-later"}
 requires-python = ">=3.9"

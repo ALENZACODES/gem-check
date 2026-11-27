@@ -2,15 +2,17 @@
 
 [![tests](https://github.com/ALENZACODES/gem-check/actions/workflows/tests.yml/badge.svg)](https://github.com/ALENZACODES/gem-check/actions/workflows/tests.yml)
 
-Early prototype. Tools for saving and checking sweeps from [Uncut Gem](https://github.com/QuantumVillage/UncutGem), Quantum Village's open source NV diamond magnetometer. Not affiliated with or endorsed by Quantum Village.
+Working software prototype; no field measured yet. Tools for saving and checking sweeps from [Uncut Gem](https://github.com/QuantumVillage/UncutGem), Quantum Village's open source NV diamond magnetometer. Not affiliated with or endorsed by Quantum Village.
 
 I do not own an Uncut Gem yet. The real data here was captured and published by Quantum Village in their own notebooks. Every field value this repository fits comes from SIMULATED sweeps.
 
 ## In 30 seconds
 
+Try the checks in a browser, on Quantum Village's published sweeps or your own serial log: **https://alenzacodes.github.io/gem-check/** (runs locally in the page, sends nothing).
+
 ![Real sweeps from Quantum Village's published notebooks](examples/real_sweeps.png)
 
-Left: 25 real sweeps printed in Quantum Village's notebook at commit [46609ac](https://github.com/QuantumVillage/UncutGem/blob/46609ac6647e004eacf4ea2407486a27ae44f03a/hardware/PCB/Jupyter%20Notebook/UncutGem-SensorNotebook.ipynb). They show four sharp dips. The dotted lines mark the dips in a plot Quantum Village published with the title "led OFF no magnet" ([commit 17d522b](https://github.com/QuantumVillage/UncutGem/blob/17d522b4e20ca558316c1eb0eefd54fb046a8d09/jupyter/uncut_measure_clean.ipynb), cell 7). They sit on the same steps, within about two steps. Right: 15 sweeps from a later notebook whose level moves by about 200 mV between sweeps.
+Left: 25 real sweeps printed in Quantum Village's notebook at commit [46609ac](https://github.com/QuantumVillage/UncutGem/blob/46609ac6647e004eacf4ea2407486a27ae44f03a/hardware/PCB/Jupyter%20Notebook/UncutGem-SensorNotebook.ipynb). They show four sharp dips. The dotted lines mark the dips in a plot Quantum Village published with the title "led OFF no magnet" ([commit 17d522b](https://github.com/QuantumVillage/UncutGem/blob/17d522b4e20ca558316c1eb0eefd54fb046a8d09/jupyter/uncut_measure_clean.ipynb), cell 7). They sit on the same steps, within about two steps. That plot's cell code now says "led ON", so its light state is not certain. Right: 15 sweeps from a later notebook whose level moves by about 200 mV between sweeps.
 
 What gem-check says about them (`examples/real_capture_report.txt`):
 
@@ -37,6 +39,7 @@ That is the point of the project. A saved sweep without its frequency axis and i
 | On SIMULATED sweeps, using the commented axis instead of the decoded one moves the field estimate by up to about 0.05 mT near those steps, many times the error the fit reports. | `examples/axis_check.py`, `examples/axis_check.png` |
 | In the real published sweeps, the four dips line up with the dips in the published light off plot. | `tests/test_real_published.py` |
 | The later published sweeps drift far more than their read noise. | `tests/test_real_published.py` |
+| Two tables in the published `sweep_array.h` (`sweepArr2`, `sweepArr1`) decode to frequencies that drop at four steps each, so the decoder refuses to use them as an axis. `sweepArr4` is kept, with steps 99 and 104 listed. | `tests/test_gem_check.py` |
 
 ![SIMULATED: effect of the sweepArr4 entries on a fit](examples/axis_check.png)
 
@@ -60,11 +63,11 @@ With the decoded axis a small bias (about 0.005 mT) remains above 5.1 mT. I have
 
 It refuses or limits the result when there are fewer than 5 sweeps, the frequency axis is `UNKNOWN`, the deepest dip is under 5 times the noise of the mean, a dip sits at the edge of the sweep, the fit hits a parameter bound, or the two dips are closer than one linewidth.
 
-When it reports a field, it is the projection along one NV axis class, from the dip splitting after removing a zero field splitting you supply. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The output lists these assumptions with every result.
+When it reports a field, it is the projection along one NV axis class, from the dip splitting after removing, in quadrature, the splitting measured with no magnet. Without that no magnet splitting it reports no field, and it reports none when the splitting is within twice its uncertainty of that floor. A diamond with NVs along four directions gives up to four dip pairs; one pair gives only a lower bound on the field strength. The uncertainty is statistical only. The output lists these assumptions with every result.
 
 ## Use
 
-The test suite has 17 tests (`python -m pytest -q`); GitHub Actions runs them on every push.
+The test suite has 21 Python tests (`python -m pytest -q`) plus a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs both on every push.
 
 
 ```
@@ -84,7 +87,7 @@ python -m gem_check simulate SIMULATED.json --b-mt 1.0
 - Only one dip pair is fitted. Four NV orientations, strain near zero field, drift and temperature are not handled.
 - No reference checks against a coil or a gaussmeter.
 - No review yet by someone who works on NV sensing.
-- Several later tables in `sweep_array.h` decode with 126 or 127 rows, and two decode as non increasing. I have not checked those by hand.
+- Several later tables in `sweep_array.h` decode with 126 or 127 rows, and two decode with drops; the decoder now refuses those. I have not checked them by hand against the hardware.
 
 ## Plan
 

@@ -32,10 +32,10 @@ def main(argv=None):
     if a.cmd == "decode":
         tables = firmware.decode_tables(open(a.header).read())
         for name, fr in tables.items():
-            if name == "_skipped":
-                print("skipped:", "; ".join(fr)); continue
+            if name in ("_skipped", "_notes"):
+                print(name.strip("_") + ":", "; ".join(fr)); continue
             steps = [b - a for a, b in zip(fr, fr[1:])]
-            note = "" if min(steps) > 0 else "  CHECK: decoded axis is not increasing; do not trust it"
+            note = "" if min(steps) > 0 else "  CHECK: odd steps, see notes"
             print(f"{name:18s} {fr[0]:9.3f} to {fr[-1]:9.3f} MHz, first step {steps[0]:.3f}{note}")
     elif a.cmd == "parse":
         tables = firmware.decode_tables(open(a.header).read())

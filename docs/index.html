@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gem Check: checks for Uncut Gem sweeps</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1b1b1b}
+ h1{margin-bottom:.2rem} .sub{color:#555;margin-top:0}
+ .box{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0;background:#fafafa}
+ .warn{background:#fff7e6;border-color:#f0c36d}
+ button,select{font:inherit;padding:.35rem .7rem;margin:.2rem .3rem .2rem 0}
+ textarea{width:100%;height:7rem;font-family:ui-monospace,monospace;font-size:.85rem}
+ table{border-collapse:collapse;margin:.5rem 0} td,th{border:1px solid #ddd;padding:.25rem .5rem;text-align:left;font-size:.92rem}
+ code{background:#eee;padding:0 .2rem;border-radius:3px} svg{width:100%;height:auto;background:#fff;border:1px solid #ddd}
+ .status{font-weight:600}
+</style>
+</head>
+<body>
+<h1>Gem Check</h1>
+<p class="sub">Open checks for sweeps from <a href="https://github.com/QuantumVillage/UncutGem">Uncut Gem</a>, Quantum Village's open source NV diamond magnetometer. By John Khan, Toronto. Not affiliated with or endorsed by Quantum Village.</p>
+
+<div class="box warn"><b>Status, plainly.</b> Early software prototype. I do not own an Uncut Gem yet. The real sweeps on this page were captured and published by Quantum Village in their own notebooks. No magnetic field has been measured with this code; field fits are tested on simulated sweeps only. Source, tests and limits: <a href="https://github.com/ALENZACODES/gem-check">github.com/ALENZACODES/gem-check</a>.</div>
+
+<h2>The problem in one paragraph</h2>
+<p>The sensor prints <code>LOOP</code> and then 128 readings per sweep. It does not print which frequencies it swept; that depends on which table in <code>sweep_array.h</code> was compiled in. The published notebooks plot against 2614 MHz plus 4 MHz per step, which matches the 4 MHz table, while the firmware's default table sweeps 2854 to 2885.75 MHz. In the 4 MHz table, step 99 encodes 3002 MHz (3010 expected) and step 104 repeats 3026 MHz. A saved sweep without its axis and its control runs cannot be turned into a field reading by anyone later. Gem Check saves the axis, the controls and the build details with the data, and refuses a field value when they are missing.</p>
+
+<h2>Try the checks</h2>
+<p>These run in your browser and send nothing anywhere. They need no frequency axis: level, drift, read noise and dips by step, plus a comparison with a light off run if you give its dip steps.</p>
+<div class="box">
+ <button id="qv1">Load Quantum Village's published sweeps (commit 46609ac, 25 sweeps)</button>
+ <button id="qv2">Load the later checkpoint sweeps (commit 676e291, 15 sweeps)</button>
+ <p>Or paste your own serial log (the lines after <code>Let's cook...</code>):</p>
+ <textarea id="log" placeholder="LOOP&#10;1283&#10;1284&#10;..."></textarea>
+ <p>Light off dip steps, comma separated (optional): <input id="off" size="22" placeholder="19,53,86,116">
+ <button id="usepub">Use the steps read from Quantum Village's published plot</button><br><small>That plot (uncut_measure_clean.ipynb, commit 17d522b, cell 7) is titled "led OFF no magnet", while the cell's code now says "led ON", so its light state is uncertain. Steps were read from the image, about one step of error.</small></p>
+ <p>Sweep table, if you know it: <select id="table"><option value="">UNKNOWN</option><option value="sweepArr">sweepArr (firmware default)</option><option value="sweepArr4">sweepArr4 (4 MHz table)</option></select>
+ <button id="run">Run checks on the pasted log</button></p>
+</div>
+<div id="out"></div>
+
+<h2>What the Fellowship plan adds</h2>
+<p>Two sensors of my own with light off, microwave off and magnet control runs, each naming its sweep table; fits with uncertainty reviewed by an NV physicist; coil reference runs with a stated pass rule; a small model that separates resonances from artefacts, tested against the plain light off rule; and an open dataset if builders choose to share. Details: <a href="https://github.com/ALENZACODES/gem-check/blob/main/VALIDATION-PLAN.md">VALIDATION-PLAN.md</a>, <a href="https://github.com/ALENZACODES/gem-check/blob/main/RECORD-FORMAT.md">RECORD-FORMAT.md</a>, <a href="https://github.com/ALENZACODES/gem-check/blob/main/GOVERNANCE.md">GOVERNANCE.md</a>.</p>
+
+<p class="sub">Data on this page: AGPL-3.0, from Quantum Village's <a href="https://github.com/QuantumVillage/UncutGem">UncutGem repository</a>, imported with their source and caveats. Code: AGPL-3.0.</p>
+
+<script src="check.js"></script>
+<script>
+let tables = null;
+fetch("data/tables.json").then(r => r.json()).then(t => tables = t);
+const PUB = [19, 53, 86, 116];
+const $ = id => document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function plot(sweeps, marks) {
+  const W = 800, H = 260, P = 30, m = sweeps[0].length;
+  let lo = Infinity, hi = -Infinity;
+  for (const s of sweeps) for (const v of s) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const x = i => P + i * (W - 2 * P) / (m - 1), y = v => H - P - (v - lo) * (H - 2 * P) / ((hi - lo) || 1);
+  let g = "";
+  for (const s of sweeps) g += `<polyline fill="none" stroke="rgba(30,90,200,.35)" stroke-width="1" points="${s.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}"/>`;
+  for (const k of marks || []) g += `<line x1="${x(k)}" x2="${x(k)}" y1="${P}" y2="${H - P}" stroke="#333" stroke-dasharray="3 3"/>`;
+  g += `<text x="${P}" y="${H - 8}" font-size="12">step 0</text><text x="${W - P - 50}" y="${H - 8}" font-size="12">step ${m - 1}</text><text x="${P}" y="18" font-size="12">${Math.round(hi)} mV</text><text x="${P}" y="${H - P - 4}" font-size="12">${Math.round(lo)} mV</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function show(sweeps, title, report) {
+  const offTxt = $("off").value.trim();
+  const off = offTxt ? offTxt.split(",").map(v => parseInt(v, 10)).filter(v => !isNaN(v)) : null;
+  const table = $("table").value;
+  if (!sweeps.length) { $("out").innerHTML = `<div class="box">No complete sweeps found. ${report ? esc(JSON.stringify(report)) : ""}</div>`; return; }
+  const d = GemCheck.diagnose(sweeps, off);
+  let fit = sweeps.length < 5 ? "refused: need at least 5 complete sweeps"
+    : !table ? "refused: frequency axis is UNKNOWN: record which sweep table the firmware used"
+    : "not run here. You chose the " + table + " axis; field fits need the no magnet splitting and run in the Python package (python -m gem_check fit)";
+  let rows = d.features.map(f => `<tr><td>${f.step}</td><td>${f.width_steps}</td><td>${f.depth_mv}</td><td>${f.depth_over_read_noise}</td><td>${f.seen_in_sweeps} of ${d.n_sweeps}</td>${off ? `<td>${f.in_light_off_baseline ? "yes" : "no"}</td>` : ""}${table && tables ? `<td>${tables[table][f.step]} MHz</td>` : ""}</tr>`).join("");
+  $("out").innerHTML = `<div class="box"><b>${esc(title)}</b><br>
+   <span class="status">Field fit: ${esc(fit)}</span>
+   ${plot(sweeps, off)}
+   <table><tr><td>sweeps</td><td>${d.n_sweeps}</td></tr><tr><td>median level</td><td>${d.median_level_mv} mV</td></tr><tr><td>range of sweep levels</td><td>${d.sweep_level_range_mv} mV</td></tr><tr><td>read noise</td><td>${d.read_noise_mv} mV</td></tr>${report ? `<tr><td>parser</td><td>${esc(JSON.stringify(report))}</td></tr>` : ""}</table>
+   ${d.features.length ? `<table><tr><th>dip step</th><th>width (steps)</th><th>depth mV</th><th>depth / read noise</th><th>seen in</th>${off ? "<th>also in light off</th>" : ""}${table ? `<th>frequency if ${esc(table)}</th>` : ""}</tr>${rows}</table>` : "<p>No dips deeper than 5 times the read noise.</p>"}
+   <p>${d.flags.map(esc).join("<br>") || "No flags."}</p></div>`;
+}
+function loadQV(file, title) {
+  fetch("data/" + file).then(r => r.json()).then(rec => show(rec.sweeps, title + " (REAL, published by Quantum Village; frequency axis UNKNOWN)"));
+}
+$("qv1").onclick = () => loadQV("qv-46609ac-pcb-notebook.json", "Uncut Gem notebook, commit 46609ac");
+$("qv2").onclick = () => loadQV("qv-676e291-checkpoint-notebook.json", "Uncut Gem checkpoint notebook, commit 676e291");
+$("usepub").onclick = () => { $("off").value = PUB.join(","); };
+$("run").onclick = () => { const p = GemCheck.parseSerial($("log").value); show(p.sweeps, "Your pasted log", p.report); };
+</script>
+</body>
+</html>

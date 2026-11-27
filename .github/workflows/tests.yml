@@ -10,3 +10,7 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy scipy pytest
       - run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node docs/check.test.js

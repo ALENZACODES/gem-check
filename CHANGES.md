@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.0
+
+- Browser page (docs/, GitHub Pages): the axis free checks on Quantum Village's published sweeps or a pasted serial log, with no upload. `docs/check.test.js` checks it agrees with the Python results; CI runs it.
+- Fit: no field without the no magnet splitting, and none when the splitting is within twice its uncertainty of that floor.
+- Decoder: a table whose decoded frequency drops at more than two steps is refused as an axis (`sweepArr2`, `sweepArr1`); one or two odd steps are kept and listed (`sweepArr4`: 99, 104).
+- README status now reads "working software prototype; no field measured yet".
+
 ## 0.2.2
 
 - VALIDATION-PLAN.md: sweep table per capture and its field range, a one device minimum result, a coil pass rule that allows for the unknown NV axis angle (linear in current and never above the reference total), held out split by session, and the model's failure outcome.
