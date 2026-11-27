@@ -29,11 +29,12 @@
   0.00256
  ],
  "assumptions": [
-  "field projection along an assumed NV axis (single crystal diamond only): the dip pair is taken to come from one axis class, which is unknown without the crystal orientation; the magnitude only, not its sign; a lower bound on total field strength",
+  "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
   "one dip pair; ensembles can show up to four pairs (eight dips)",
-  "no magnet splitting of 6.0 MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings",
+  "no magnet splitting of 6.0 MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings; it also absorbs strain and the temperature at that time",
   "the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT) stays in z, so if its projection shares the axis with the applied field, the quadrature subtraction leaves cross terms; the estimate is only safe when the applied field is much larger than the ambient one",
-  "uncertainty is statistical only; no calibration error included",
+  "no minimum field was set: near zero field the response is not linear, so a small value is not safe",
+  "uncertainty is fit precision only: not sensitivity and not absolute accuracy; no calibration error included",
   "temperature moves both dips together (about -74 kHz per K) and is not removed"
  ],
  "capture_simulated": true

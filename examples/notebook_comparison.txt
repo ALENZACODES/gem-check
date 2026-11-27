@@ -1,0 +1,14 @@
+Same input: 25 real sweeps published by Quantum Village (commit 46609ac). Not captured by me.
+
+Notebook steps (re-implemented, light off subtraction skipped: none published with these sweeps)
+  axis set in the notebook code: 2614 + 4i MHz; the four dips of the average read on it: 2690 MHz, 2822 MHz, 2958 MHz, 3086 MHz
+  saved with the result: a plot; which table the device ran, control runs and build details are not recorded; no refusal step
+
+Gem Check on the same record
+  fit: refused: frequency axis is UNKNOWN: record which sweep table the firmware used
+  dips (step, width in steps): (19, 2), (52, 1), (86, 2), (118, 2)
+  flags: no light off baseline from this device: these dips cannot be told apart from electronic artefacts
+  the same steps read on sweepArr, the table the published firmware sweeps: 2858.75 MHz, 2867.0 MHz, 2875.5 MHz, 2883.5 MHz
+
+Both see the same four dips. The notebook reads them on the axis set in its code;
+Gem Check says the axis is not recorded, shows what each table would imply, and fits nothing.

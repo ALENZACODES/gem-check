@@ -15,6 +15,11 @@ Points whose fitted field is below a minimum field are left out, because near
 zero field strain and electric fields make the response nonlinear. The minimum
 is set by the physicist before any run; without one the fit refuses.
 
+Held out currents: runs at currents named in held_out_currents are not used in
+the fit. The fitted model predicts their splittings, and the check passes only
+if every held out run agrees within holdout_sigma (set before the runs). This
+avoids judging the model on the same runs that fixed its parameters.
+
 This is a test of the fit. It does not calibrate the sensor.
 """
 import numpy as np
@@ -29,13 +34,16 @@ def _model(i_ma, z0, b0, k):
     return np.sqrt(z0**2 + (2 * GAMMA_MHZ_PER_MT * (b0 + k * i_ma)) ** 2)
 
 
-def fit_coil_series(currents_ma, splittings_mhz, splitting_errs_mhz, min_field_mt=None):
+def fit_coil_series(currents_ma, splittings_mhz, splitting_errs_mhz, min_field_mt=None,
+                    held_out_currents=(), holdout_sigma=2.0):
     if min_field_mt is None:
         return {"status": "refused", "reasons": [
             "no minimum field given: the physicist sets it before any coil run"]}
-    i = np.asarray(currents_ma, float)
-    s = np.asarray(splittings_mhz, float)
-    e = np.asarray(splitting_errs_mhz, float)
+    i_all = np.asarray(currents_ma, float)
+    s_all = np.asarray(splittings_mhz, float)
+    e_all = np.asarray(splitting_errs_mhz, float)
+    hold = np.isin(i_all, np.asarray(list(held_out_currents), float))
+    i, s, e = i_all[~hold], s_all[~hold], e_all[~hold]
     if len(set(i.tolist())) < MIN_POINTS + 1 or not (i.min() < 0 < i.max() or 0 in i):
         return {"status": "refused", "reasons": [
             f"need at least {MIN_POINTS + 1} different currents including zero or both signs"]}
@@ -80,6 +88,25 @@ def fit_coil_series(currents_ma, splittings_mhz, splitting_errs_mhz, min_field_m
             "a test of the fit, not a calibration",
         ],
     }
+    if hold.any():
+        ih, sh, eh = i_all[hold], s_all[hold], e_all[hold]
+        pred = _model(ih, *popt)
+        # propagate the parameter covariance to each prediction numerically
+        jac = np.empty((ih.size, 3))
+        for n in range(3):
+            d = np.zeros(3); d[n] = 1e-6 * max(abs(popt[n]), 1e-3)
+            jac[:, n] = (_model(ih, *(popt + d)) - pred) / d[n]
+        pred_err = np.sqrt(np.einsum("ij,jk,ik->i", jac, pcov, jac))
+        zs = (sh - pred) / np.sqrt(eh**2 + pred_err**2)
+        above = np.abs(popt[1] + popt[2] * ih) >= min_field_mt
+        out["held_out"] = {
+            "currents_ma": ih.tolist(), "z_scores": [round(float(z), 2) for z in zs],
+            "above_minimum_field": above.tolist(), "limit_sigma": holdout_sigma,
+            "passed": bool(above.all() and (np.abs(zs) <= holdout_sigma).all()),
+        }
+        if not out["held_out"]["passed"]:
+            out.update(status="limited", reasons=[
+                "held out runs disagree with the fitted model, or sit below the minimum field"])
     if chi2 > 3:
         out.update(status="limited", reasons=[
             f"reduced chi2 {chi2:.1f}: the model does not describe these runs"])

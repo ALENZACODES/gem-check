@@ -2,7 +2,7 @@ PASS  Default table sweepArr runs 2854 to 2885.75 MHz in 0.25 MHz steps
       measured: 128 steps, 2854.0 to 2885.75 MHz, step sizes [0.25]
 PASS  The firmware's sweep code (adf4350.cpp) reads only the table named sweepArr
       measured: tables indexed in adf4350.cpp: ['sweepArr']
-PASS  sweepArr reaches fields along the NV axis up to about 0.56 mT with no zero field splitting, about 0.43 mT with a 20 MHz one
+PASS  sweepArr has a calculated limit (dip centre on the last step, D = 2870 MHz) of about 0.56 mT along an NV axis, or about 0.43 mT if the no magnet splitting is 20 MHz; not a demonstrated range
       measured: upper dip limit 2885.75 MHz -> 0.562 mT; with 20 MHz splitting 0.435 mT
 PASS  sweepArr4 matches 2614 + 4i MHz except step 99 (3002, not 3010) and step 104 (3026, not 3030)
       measured: steps differing from the comment: {99: 3002.0, 104: 3026.0}

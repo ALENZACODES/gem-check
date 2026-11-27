@@ -8,15 +8,15 @@ Each NV axis class gives two dips near the zero field splitting D (about 2870 MH
 
 splitting = sqrt(z² + (2γB)²), so B = sqrt(splitting² − z²) / 2γ, with γ = 28.025 MHz per mT,
 
-where z is the splitting measured with no magnet. This is a low field approximation of the NV ground state Hamiltonian (Doherty et al. 2013) with all zero field effects folded into one number, z. In real ensembles the zero field shape comes from a spread of local electric fields and strain (Mittiga et al. 2018; Dolde et al. 2011), so z is a measured, setting specific number, not a physical constant.
+where z is the splitting measured with no magnet. This is a low field approximation of the NV ground state Hamiltonian (Doherty et al. 2013) with all zero field effects folded into one number, z. In real ensembles the zero field shape comes from a spread of local electric fields and strain (Mittiga et al. 2018; Dolde et al. 2011), so z is a measured, setting specific number, not a physical constant. It also absorbs the temperature at the time it was measured, and in a joint fit it can trade off against the other parameters.
 
 Two limits follow. First, the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT, more near steel or electronics) is still in it, so z includes the ambient projection. Subtracting z in quadrature assumes the applied and ambient projections add in quadrature, which they do not; the cross term 2·B_applied·B_ambient is dropped. The estimate is only safe when the applied field is much larger than the ambient one. Second, the model holds only for a field mostly along one axis, well below the level where transverse fields bend the dips, and only for a single crystal diamond (see below).
 
-Range: the firmware's `sweepArr` ends 15.75 MHz above 2870 MHz, so it covers projections up to about 0.56 mT if z is zero, and about 0.43 mT if z is 20 MHz, the no magnet splitting Stegemann et al. (2023) measured in a microdiamond: sqrt(15.75² − 10²) / 28.025 ≈ 0.43.
+Range: the firmware's `sweepArr` ends 15.75 MHz above 2870 MHz. That gives a calculated limit, where a dip centre lands on the last step, of about 0.56 mT if z is zero, and about 0.43 mT if z is 20 MHz: sqrt(15.75² − 10²) / 28.025 ≈ 0.43. The 20 MHz figure is what Stegemann et al. (2023) measured in their microcrystal, not an Uncut Gem value. This is not a demonstrated range, and the usable range is narrower: a fit needs the whole dip inside the window, D moves with temperature (about −74 kHz per K, Acosta et al. 2010) and shifts the window, and near zero field strain and local electric fields remove the linear response (Zheng et al. 2019; Mittiga et al. 2018), so the fit takes a minimum field set before the runs (`--min-field`). Coil runs use `sweepArr4` (see VALIDATION-PLAN.md).
 
 ## Single crystal only
 
-A field projection along one NV axis is only defined in a single crystal diamond, where the four axis classes have fixed directions. Low cost builds often use microdiamond powder, where the axes point every way and each dip is a blend over all orientations. Gem Check therefore reports a field projection only when the record's `diamond_form` is `single_crystal`; for powders, nanodiamonds or an unknown form it reports the splitting and states why.
+A field projection along one NV axis is only defined in a single crystal diamond, where the four axis classes have fixed directions. Single crystal is necessary, not sufficient: the crystal holds up to four NV orientation families, and nothing in a sweep says which family a dip pair belongs to, so the reported value is a model dependent magnitude, with the orientation and the sign unresolved. Low cost builds often use microdiamond powder, where the axes point every way and each dip is a blend over all orientations. Gem Check therefore reports a field projection only when the record's `diamond_form` is `single_crystal`; for powders, nanodiamonds or an unknown form it reports the splitting and states why.
 
 ## Coil series
 
@@ -34,7 +34,7 @@ For coil runs Gem Check does not subtract one z per run. `gem_check/coil.py` fit
 | Light and microwave power | Broaden the dips and change contrast, and can change the zero field shape (Dréau et al. 2011). z only carries over at the same settings, so records store `light_source` and `microwave_setting`. | Assumed fixed within a session; stated with every result |
 | Temperature | Moves D by about −74 kHz per kelvin (Acosta et al. 2010), shifting both dips together. The splitting is mostly unaffected; a temperature change during a sweep is not. | Not removed; stated with every result |
 | Hyperfine structure (nitrogen 14) | About 2 MHz splitting inside each dip, below the linewidth of these builds. Folded into the dip width. | Excluded |
-| Dip line shape | Lorentzian. Lönard et al. (2025, preprint) suggest a Voigt profile for accuracy work. | Modelled; residual warning if the shape does not fit |
+| Dip line shape | Lorentzian. Lönard et al. (2026) suggest a Voigt profile for accuracy work. | Modelled; residual warning if the shape does not fit |
 | Electronic artefacts | Dips that appear with light off, microwave off or no magnet are not resonances. | Checked against control runs; flagged |
 | Noise | Statistical uncertainty from the fit, using the spread of repeated sweeps. | Refused below 5 sweeps or when the deepest dip is under 5 times the noise |
 | Calibration error | Not included. Coil runs against a reference meter are a limited check of the fit, not a calibration. | Excluded; stated with every result |
@@ -42,13 +42,17 @@ For coil runs Gem Check does not subtract one z per run. `gem_check/coil.py` fit
 
 ## What this means for a reported number
 
+Three different numbers: fit precision (how reproducibly a dip position is estimated, which is all the stated uncertainty covers), sensitivity (the smallest field change resolved for a given measurement time, in T per root hertz; Barry et al. 2020) and absolute accuracy (agreement with the true field, including systematic errors; Lönard et al. 2026). A small fit residual says nothing about the other two.
+
 A builder can check a reading for artefacts, drift and consistency between runs and builds. Checking absolute accuracy still needs a calibrated reference field, for example a characterised coil (Zikmund et al. 2015 describe one calibration method). Sensitivity (the smallest change resolved per root hertz), repeatability, and absolute error are different numbers, and Gem Check will report them separately once real sensors exist.
 
-## Tested: the four periodic dips
+## Open question: the four dips in the published sweeps
 
-The 25 published sweeps (Uncut Gem commit 46609ac) have dips at steps 19, 52, 86 and 118, which are 33, 34 and 32 steps apart. Tested with the published data and tables (`tests/test_real_published.py::test_periodic_dips_are_not_a_no_magnet_nv_spectrum`):
+The 25 published sweeps (Uncut Gem commit 46609ac) have dips at steps 19, 52, 86 and 118. An earlier version of this page (v0.3.6) argued that four evenly spaced dips cannot be a no magnet NV spectrum and so point to an artefact. That argument is withdrawn: a single crystal with the field along one NV axis gives four lines at D ± γB and D ± γB/3, which are evenly spaced. Read on `sweepArr`, the dips sit at 2858.75, 2867.0, 2875.5 and 2883.5 MHz, centred near 2871.2 MHz with an outer to inner splitting ratio of about 2.9, close to the 3 that pattern gives for about 0.44 mT. Spacing alone decides nothing.
 
-- Read on `sweepArr`, the dips sit at 2858.75, 2867.0, 2875.5 and 2883.5 MHz, about 8 MHz apart across the whole sweep. Read on `sweepArr4`, they sit at 2690, 2822, 2958 and 3086 MHz, about 132 MHz apart. Neither is the single dip or single split pair a no magnet NV spectrum shows, and NV hyperfine lines (about 2 MHz) cannot give either spacing.
-- The wide tables `sweepArr1` and `sweepArr2` wrap round in our decode about every 33 steps (`sweepArr2` at 13, 46, 80 and 113, spacing 33, 34, 33), the same period as the dips, offset by 5 to 7 steps.
+What remains (`tests/test_real_published.py::test_four_dips_open_question`):
 
-Finding: the dips are consistent with a periodic electronic artefact tied to the synthesiser table structure, not with NV resonances, and the plot that shows the same dips is titled "led OFF". This is not yet tested on hardware; a light off and microwave off run on a built sensor would settle it.
+- Each dip is one or two steps wide. On `sweepArr` (0.25 MHz steps) that is at most 0.5 MHz, narrower than the about 2 MHz nitrogen 14 hyperfine spacing inside an NV line. On `sweepArr4` (4 MHz steps) it would be 4 to 8 MHz, a plausible linewidth. So width points to an artefact only if the device ran `sweepArr`, which is not recorded.
+- The plot with the same dips is titled "led OFF no magnet", but its code says "led ON". Neither the light state nor the magnet is known.
+
+Status: open. Gem Check flags these dips because there is no light off run from the device, not because of their spacing. A light off and a microwave off run on a built sensor would settle it.

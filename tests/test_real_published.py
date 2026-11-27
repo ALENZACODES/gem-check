@@ -55,21 +55,23 @@ def test_browser_copies_match_the_records():
         assert (ROOT / "docs/data" / name).read_bytes() == (ROOT / "data/real" / name).read_bytes()
 
 
-def test_periodic_dips_are_not_a_no_magnet_nv_spectrum():
-    """The open question in docs/PHYSICS-ASSUMPTIONS.md, tested on the published data and tables."""
+
+def test_four_dips_open_question():
+    """The open question in docs/PHYSICS-ASSUMPTIONS.md. Records the evidence; decides nothing."""
     from gem_check import firmware
-    text = (ROOT / "tests/fixtures/sweep_array_fdc0fcb.h").read_text()
-    tables = firmware.decode_tables(text)
-    dips = [f["step"] for f in diagnose(record.load(PCB)["sweeps"])["features"]]
-    gaps = np.diff(dips).tolist()
-    assert dips == [19, 52, 86, 118] and gaps == [33, 34, 32]
-    # Under either usable axis the four dips spread across the sweep, evenly spaced in frequency,
-    # which is not the one dip or one strain split pair a no magnet NV spectrum shows.
-    for name in ("sweepArr", "sweepArr4"):
-        f = [tables[name][s] for s in dips]
-        df = np.diff(f)
-        assert len(set(np.round(df / df.mean(), 1))) <= 2 and (f[-1] - f[0]) > 20
-    # The refused wide tables wrap round about every 33 steps, the same period as the dips.
-    skipped = " ".join(tables["_skipped"])
-    assert "13, 46, 80, 113" in skipped
-    assert np.diff([13, 46, 80, 113]).tolist() == [33, 34, 33]
+    tables = firmware.decode_tables((ROOT / "tests/fixtures/sweep_array_fdc0fcb.h").read_text())
+    feats = diagnose(record.load(PCB)["sweeps"])["features"]
+    dips = [f["step"] for f in feats]
+    assert dips == [19, 52, 86, 118]
+    # Spacing alone cannot show an artefact: a single crystal with the field along one NV axis gives
+    # four lines at D +/- gB and D +/- gB/3, evenly spaced, outer to inner splitting ratio 3.
+    f = [tables["sweepArr"][s] for s in dips]
+    assert f == [2858.75, 2867.0, 2875.5, 2883.5]
+    ratio = (f[3] - f[0]) / (f[2] - f[1])
+    assert 2.8 < ratio < 3.0 and abs(sum(f) / 4 - 2871.2) < 0.2
+    # Width: each dip is 1 or 2 steps. On sweepArr (0.25 MHz steps) that is at most 0.5 MHz, narrower
+    # than the about 2 MHz nitrogen 14 hyperfine spacing inside an NV line. On sweepArr4 (4 MHz steps)
+    # it would be 4 to 8 MHz, a plausible NV linewidth. So width points to an artefact only on sweepArr.
+    widths = [x["width_steps"] for x in feats]
+    assert max(widths) <= 2
+    assert max(widths) * 0.25 < 2.0 and min(widths) * 4.0 >= 4.0

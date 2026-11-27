@@ -44,7 +44,7 @@ claim("The firmware's sweep code (adf4350.cpp) reads only the table named sweepA
 half = min(a[-1] - 2870.0, 2870.0 - a[0])  # room on the tighter side of 2870 MHz
 b_max0 = (a[-1] - 2870.0) / 28.0
 b_max20 = ((a[-1] - 2870.0) ** 2 - 10.0 ** 2) ** 0.5 / 28.0  # 20 MHz no magnet splitting, so 10 MHz each side
-claim("sweepArr reaches fields along the NV axis up to about 0.56 mT with no zero field splitting, about 0.43 mT with a 20 MHz one",
+claim("sweepArr has a calculated limit (dip centre on the last step, D = 2870 MHz) of about 0.56 mT along an NV axis, or about 0.43 mT if the no magnet splitting is 20 MHz; not a demonstrated range",
       0.55 <= b_max0 <= 0.57 and 0.42 <= b_max20 <= 0.44 and half >= a[-1] - 2870.0,
       f"upper dip limit {a[-1]} MHz -> {b_max0:.3f} mT; with 20 MHz splitting {b_max20:.3f} mT")
 

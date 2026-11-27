@@ -207,3 +207,31 @@ def test_coil_series_recovers_ambient_offset_and_slope():
     assert abs(k - 0.02) < 4 * ke
     assert res["runs_below_minimum_field"] >= 1
     assert fit_coil_series(cur, split, err)["status"] == "refused"
+
+
+def test_coil_held_out_runs_are_predicted_not_fitted():
+    from gem_check.coil import fit_coil_series
+    cur, split, err = _coil_data(seed=1)
+    res = fit_coil_series(cur, split, err, min_field_mt=0.2, held_out_currents=[-50, 75])
+    assert res["status"] == "ok" and res["runs_used"] == 6
+    assert res["held_out"]["currents_ma"] == [-50.0, 75.0] and res["held_out"]["passed"]
+    bad = split.copy(); bad[cur == 50] += 2.0  # a held out run the model cannot explain
+    assert fit_coil_series(cur, bad, err, min_field_mt=0.2, held_out_currents=[50])["held_out"]["passed"] is False
+
+
+def test_fit_limits_projection_below_preset_minimum_field():
+    sweeps, _ = simulate_sweeps(F4, b_parallel_mt=2.0, strain_e_mhz=3.0, seed=1)
+    ok = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal", min_field_mt=0.5)
+    assert ok["status"] == "ok" and any("preset minimum field" in a for a in ok["assumptions"])
+    low = fit_sweeps(sweeps, F4, zero_field_splitting_mhz=6.0, diamond_form="single_crystal", min_field_mt=5.0)
+    assert low["status"] == "limited" and "minimum field" in low["reasons"][0]
+
+
+def test_coil_held_out_z_scores_are_calibrated():
+    import numpy as np
+    from gem_check.coil import fit_coil_series
+    zs = []
+    for sd in range(60):
+        cur, split, err = _coil_data(seed=100 + sd)
+        zs += fit_coil_series(cur, split, err, min_field_mt=0.2, held_out_currents=[-75, 50])["held_out"]["z_scores"]
+    assert 0.75 < np.std(zs) < 1.25 and abs(np.mean(zs)) < 0.3

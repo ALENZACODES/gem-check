@@ -35,12 +35,18 @@ SINGLE_CRYSTAL = "single_crystal"
 
 
 def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0,
-               diamond_form="UNKNOWN"):
+               diamond_form="UNKNOWN", min_field_mt=None):
     """sweeps: list of equal length readings; freqs_mhz: list or "UNKNOWN".
 
     diamond_form: a field projection is only reported for "single_crystal". In a
     powder of randomly oriented micro or nanodiamonds there is no single NV axis,
-    so only the splitting is reported.
+    so only the splitting is reported. A single crystal is necessary, not
+    sufficient: it holds up to four NV orientation families, and which family
+    a dip pair belongs to is still an assumption.
+
+    min_field_mt: the minimum field set for this setup before any run. Near zero
+    field, strain and local electric fields remove the linear response (Zheng
+    et al. 2019; Mittiga et al. 2018), so a projection below it is not reported.
     """
     reasons, warnings = [], []
     data = np.asarray(sweeps, dtype=float)
@@ -159,14 +165,22 @@ def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_spli
     b = eff / (2 * GAMMA_MHZ_PER_MT)
     b_err = (((split * split_err) ** 2 + (z * z_err) ** 2) ** 0.5 / eff / (2 * GAMMA_MHZ_PER_MT)
              if eff > 0 else float("nan"))
+    if min_field_mt is not None and b < float(min_field_mt):
+        out.update(status="limited", reasons=[
+            f"estimated projection {b:.3f} mT is below the minimum field of {min_field_mt} mT set for this "
+            "setup: near zero field strain and electric fields remove the linear response"])
+        return out
+    range_note = ("no minimum field was set: near zero field the response is not linear, so a small value is "
+                  "not safe" if min_field_mt is None else f"above the preset minimum field of {min_field_mt} mT")
     out.update(status="ok", reasons=[],
                b_parallel_mt=[round(b, 5), round(b_err, 5)],
                assumptions=[
-                   "field projection along an assumed NV axis (single crystal diamond only): the dip pair is taken to come from one axis class, which is unknown without the crystal orientation; the magnitude only, not its sign; a lower bound on total field strength",
+                   "model dependent field projection along an assumed NV axis: a single crystal is required but not sufficient, since it holds up to four NV orientation families and which one gave this pair is assumed; the magnitude only, not its sign; a lower bound on total field strength",
                    "one dip pair; ensembles can show up to four pairs (eight dips)",
-                   f"no magnet splitting of {z} MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings",
+                   f"no magnet splitting of {z} MHz removed in quadrature (low field approximation with one splitting term); valid only if it was measured at the same light and microwave settings; it also absorbs strain and the temperature at that time",
                    "the no magnet run is not zero field: the ambient field (Earth's field is about 0.05 mT) stays in z, so if its projection shares the axis with the applied field, the quadrature subtraction leaves cross terms; the estimate is only safe when the applied field is much larger than the ambient one",
-                   "uncertainty is statistical only; no calibration error included",
+                   range_note,
+                   "uncertainty is fit precision only: not sensitivity and not absolute accuracy; no calibration error included",
                    "temperature moves both dips together (about -74 kHz per K) and is not removed",
                ])
     return out

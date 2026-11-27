@@ -1,12 +1,22 @@
 # Changes
 
+## 0.3.7
+
+- Withdrawn: the 0.3.6 argument that four evenly spaced dips cannot be an NV spectrum. A single crystal with the field along one NV axis gives an evenly spaced quartet (D ± γB, D ± γB/3). The four published dips are an open question again; the remaining evidence is their width (1 or 2 steps) and the "led OFF" title against "led ON" code. See docs/PHYSICS-ASSUMPTIONS.md.
+- Fit: optional minimum field (`min_field_mt`, CLI `--min-field`), set before the runs; result text says the projection is model dependent, that a single crystal is necessary but not sufficient, that the no magnet splitting absorbs strain and temperature, and that the uncertainty is fit precision only.
+- Coil series: held out currents are predicted, not fitted, and must agree within a preset limit; a test checks the held out z scores are calibrated.
+- Range wording: about 0.56 mT is a calculated table limit, not a demonstrated range; 20 MHz is Stegemann's measured value, used only as a condition.
+- Validation plan names `sweepArr4` for coil runs and keeps reference meter values out of the fit.
+- New `examples/notebook_comparison.py`: Uncut Gem's notebook steps and Gem Check on the same 25 published sweeps.
+- Lönard et al. now cited as Physical Review Research 8, 013054 (2026), checked on Crossref.
+
 ## 0.3.6
 
 - Fit: a field projection is reported only when `diamond_form` is `single_crystal` (new record field, format 0.4-draft; CLI `--diamond-form`). Output says "field projection along an assumed NV axis", magnitude only, and that the no magnet run still holds the ambient field.
 - New `gem_check/coil.py`: fits a whole coil series for zero field splitting, ambient projection and coil slope together, above a minimum field set in advance; refuses without that minimum.
 - Validation plan: the coil pass rule is now a set of conditions fixed before any run (baseline, geometry, reference uncertainty, minimum field, combined uncertainty), replacing "never above the meter's total".
 - Claims: the sweepArr range note now also gives about 0.43 mT for a 20 MHz no magnet splitting.
-- Tested the periodic dip question (see docs/PHYSICS-ASSUMPTIONS.md).
+- Tested the periodic dip question (see docs/PHYSICS-ASSUMPTIONS.md). Withdrawn in 0.3.7.
 
 ## 0.3.5
 
