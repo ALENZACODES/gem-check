@@ -74,7 +74,7 @@ When it reports a field, it is a model dependent magnitude of the field projecti
 
 ## Use
 
-The test suite has 54 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
+The test suite has 60 Python tests (`python -m pytest -q`), the claims script above, and a check that the browser page agrees with the Python results (`node docs/check.test.js`); GitHub Actions runs all three on every push.
 
 
 ```

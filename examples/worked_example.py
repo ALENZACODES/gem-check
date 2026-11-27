@@ -67,6 +67,7 @@ The firmware source contains several tables. Which one ran is not recorded, so e
 
 - status: `{fit['status']}`; outcome: `{fit['outcome']}`
 - reason: {fit['reasons'][0]}
+- result line: {fit['result_line']}
 
 What would change the answer: a capture that records its table, with light off, microwave off and no magnet runs from the same device (see RECORD-FORMAT.md).
 """

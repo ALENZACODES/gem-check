@@ -33,5 +33,6 @@ The firmware source contains several tables. Which one ran is not recorded, so e
 
 - status: `refused`; outcome: `missing_input`
 - reason: frequency axis is UNKNOWN: record which sweep table the firmware used
+- result line: Result: no field can be reported because the frequency table is missing. Noise, drift and dips can still be checked in step space. Next: record which firmware table ran.
 
 What would change the answer: a capture that records its table, with light off, microwave off and no magnet runs from the same device (see RECORD-FORMAT.md).

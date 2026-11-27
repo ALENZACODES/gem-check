@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.10
+
+- Every fit result now carries a short `result_line`: what was found or refused, and what to measure next. The command line prints it first; the browser page shows it; the worked example includes it.
+- Physics notes: the 0.07 mT figure for a 4 MHz splitting step holds for a field along one NV axis when the splitting is much larger than the no-magnet splitting, and does not apply to the 0.25 MHz default table. Decoding a firmware table gives the commanded frequency, not a verified delivered frequency. The single crystal rule is stated as a conservative restriction of the current method. A splitting can be ambiguous if transitions overlap or the axis is unknown.
+- Validation plan: the field error limit is defined as the largest allowed difference between each held out estimate and the predicted or reference value. Commanded and delivered frequency are listed as separate steps.
+
 ## 0.3.9
 
 - New tests decode `sweepArr` at every Uncut Gem commit that changed `firmware/src/sweep_array.h` (`tests/fixtures/sweeparr_history/`, AGPL excerpts). The name has pointed to different lists: 2806 MHz in 1 MHz steps (8225729), 2670 MHz in 3.125 MHz steps (61a6ad7), and 2854 MHz in 0.25 MHz steps from fe1c918 through the current fdc0fcb. Earlier commits (f02c485 to ce2bbb8) comment "starts at 2614, 128 steps, 4MHz", but those tables have 127 rows and are not used as an axis. The host paper's text (2.614 GHz to 3.126 GHz in 4 MHz steps) and Figure 3 caption (2838 + n MHz) both differ from the current table; that mismatch is documented in docs/PHYSICS-ASSUMPTIONS.md.

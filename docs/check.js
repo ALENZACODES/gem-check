@@ -81,7 +81,16 @@
     };
   }
 
-  const api = { parseSerial, diagnose, median };
+  // Short result for the browser page. Field fitting still runs in the Python package.
+  function resultLine(opts) {
+    const n = opts && opts.nSweeps || 0;
+    if (!n) return "Result: no complete sweeps were found. Next: paste a serial log with LOOP blocks of 128 readings.";
+    if (n < 5) return "Result: no field can be reported because there are too few sweeps to estimate noise. Next: record at least five complete sweeps.";
+    if (!opts.table) return "Result: no field can be reported because the frequency table is missing. Noise, drift and dips can still be checked in step space. Next: record which firmware table ran.";
+    return "Result: the browser checks noise, drift and dips only. Field fitting runs in the Python package and needs the no magnet splitting.";
+  }
+
+  const api = { parseSerial, diagnose, median, resultLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GemCheck = api;
 })(this);

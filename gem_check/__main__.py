@@ -51,6 +51,7 @@ def main(argv=None):
         res = fit_sweeps(rec["sweeps"], rec["frequency_mhz"], a.zero_field_split, a.zero_field_split_err, diamond_form=form,
                          min_field_mt=a.min_field)
         res["capture_simulated"] = rec["simulated"]
+        print(res["result_line"])
         print(json.dumps(res, indent=1))
     elif a.cmd == "check":
         rec = record.load(a.capture)

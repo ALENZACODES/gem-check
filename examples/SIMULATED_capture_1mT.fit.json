@@ -46,5 +46,6 @@
     "temperature moves both dips together (about -74 kHz per K) and is not removed"
   ],
   "outcome": "estimate",
+  "result_line": "Result: an estimated field of 0.99694 mT along an assumed NV axis (fit precision 0.00256 mT, not calibrated accuracy). Next: compare with a calibrated reference.",
   "capture_simulated": true
 }

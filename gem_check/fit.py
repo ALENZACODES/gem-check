@@ -58,12 +58,55 @@ def outcome_of(result):
     return "unclassified"
 
 
+def result_line(result):
+    """A short plain English line: the result, what is missing, and what to measure next."""
+    reasons = " ".join(result.get("reasons") or [])
+    if result.get("status") == "ok" and result.get("b_parallel_mt"):
+        b, err = result["b_parallel_mt"]
+        return (f"Result: an estimated field of {b} mT along an assumed NV axis "
+                f"(fit precision {err} mT, not calibrated accuracy). "
+                "Next: compare with a calibrated reference.")
+    if "frequency axis is UNKNOWN" in reasons:
+        return ("Result: no field can be reported because the frequency table is missing. "
+                "Noise, drift and dips can still be checked in step space. "
+                "Next: record which firmware table ran.")
+    if "need at least" in reasons and "sweeps" in reasons:
+        return ("Result: no field can be reported because there are too few sweeps to estimate noise. "
+                "Next: record at least five complete sweeps.")
+    if "no splitting measured with no magnet" in reasons:
+        return ("Result: no field can be reported because the no magnet splitting was not given. "
+                "Next: record a no magnet run at the same light and microwave settings.")
+    if "diamond_form is" in reasons:
+        split = result.get("splitting_mhz")
+        split_txt = f" The splitting is {split[0]:.3f} MHz." if split else ""
+        return ("Result: no field projection is reported; the current method only does so for a "
+                "documented single crystal." + split_txt +
+                " A splitting can be ambiguous if transitions overlap or the axis is unknown. "
+                "Next: record the diamond form.")
+    if "dips overlap" in reasons:
+        return ("Result: no field can be reported because the dips overlap, so the splitting is not trustworthy. "
+                "Next: record a clearer spectrum, or treat this run as inconclusive.")
+    if "times the noise of the mean" in reasons:
+        return ("Result: no field can be reported because the dips are too shallow relative to the noise. "
+                "Next: improve contrast or collect more sweeps.")
+    if "sits at the sweep edge" in reasons:
+        return ("Result: no field can be reported because a dip sits at the edge of the sweep. "
+                "Next: use a table that covers a wider range.")
+    if "within twice the combined uncertainty" in reasons or "minimum field" in reasons:
+        return ("Result: no field can be told from zero or from the preset minimum on this run. "
+                "The result is inconclusive.")
+    if reasons:
+        return f"Result: no field can be reported. {reasons}"
+    return "Result: the fit did not report a field."
+
+
 def fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz=None, zero_field_splitting_err_mhz=0.0,
                diamond_form="UNKNOWN", min_field_mt=None):
-    """See _fit_sweeps. Adds "outcome" (see OUTCOMES) to every result."""
+    """See _fit_sweeps. Adds "outcome" and a short "result_line" to every result."""
     res = _fit_sweeps(sweeps, freqs_mhz, zero_field_splitting_mhz, zero_field_splitting_err_mhz,
                       diamond_form, min_field_mt)
     res["outcome"] = outcome_of(res)
+    res["result_line"] = result_line(res)
     return res
 
 

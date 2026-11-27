@@ -68,12 +68,14 @@ function show(sweeps, title, report) {
   const table = $("table").value;
   if (!sweeps.length) { $("out").innerHTML = `<div class="box">No complete sweeps found. ${report ? esc(JSON.stringify(report)) : ""}</div>`; return; }
   const d = GemCheck.diagnose(sweeps, off);
+  const line = GemCheck.resultLine({ nSweeps: sweeps.length, table: table });
   let fit = sweeps.length < 5 ? "refused: need at least 5 complete sweeps"
     : !table ? "refused: frequency axis is UNKNOWN: record which sweep table the firmware used"
     : "not run here. You chose the " + table + " axis; field fits need the no magnet splitting and run in the Python package (python -m gem_check fit)";
   let rows = d.features.map(f => `<tr><td>${f.step}</td><td>${f.width_steps}</td><td>${f.depth_mv}</td><td>${f.depth_over_read_noise}</td><td>${f.seen_in_sweeps} of ${d.n_sweeps}</td>${off ? `<td>${f.in_light_off_baseline ? "yes" : "no"}</td>` : ""}${table && tables ? `<td>${tables[table][f.step]} MHz</td>` : ""}</tr>`).join("");
   $("out").innerHTML = `<div class="box"><b>${esc(title)}</b><br>
-   <span class="status">Field fit: ${esc(fit)}</span>
+   <span class="status">${esc(line)}</span><br>
+   <span>Field fit: ${esc(fit)}</span>
    ${plot(sweeps, off)}
    <table><tr><td>sweeps</td><td>${d.n_sweeps}</td></tr><tr><td>median level</td><td>${d.median_level_mv} mV</td></tr><tr><td>range of sweep levels</td><td>${d.sweep_level_range_mv} mV</td></tr><tr><td>read noise</td><td>${d.read_noise_mv} mV</td></tr>${report ? `<tr><td>parser</td><td>${esc(JSON.stringify(report))}</td></tr>` : ""}</table>
    ${d.features.length ? `<table><tr><th>dip step</th><th>width (steps)</th><th>depth mV</th><th>depth / read noise</th><th>seen in</th>${off ? "<th>also in light off</th>" : ""}${table ? `<th>frequency if ${esc(table)}</th>` : ""}</tr>${rows}</table>` : "<p>No dips deeper than 5 times the read noise.</p>"}
